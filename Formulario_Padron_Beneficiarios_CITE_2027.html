@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Padrón de beneficiarios de la Red CITE de Artesanía y Turismo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+/* Paleta de los dashboards de la Red CITE */
+:root{
+  --bg:#f4f3ef;--surface:#fff;--surface2:#eeece6;--text:#18180f;--text2:#595850;--text3:#6f6e66;
+  --border:#d9d7cf;--head:#525252;--red:#e20606;--red-2:#a30404;--red-l:#fbdbd9;--amber:#c8720e;
+  --ok:#2a6e1a;--ok-l:#e3f0d4;--warn:#8a4b00;--warn-l:#fdf0dc;--info:#1557a0;--info-l:#deeaf8;--r:8px;
+}
+[hidden]{display:none!important}
+body{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.45;font-size:14px;min-height:100vh}
+button,input,select{font-family:inherit}
+.header{background:var(--head);color:#fff;padding:0 28px;border-bottom:4px solid var(--red-2)}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px;gap:24px}
+.mincetur{font-size:11px;font-weight:600;letter-spacing:.5px;margin-bottom:5px;text-transform:uppercase}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-.2px;line-height:1.2;text-wrap:balance}
+.header-top img{height:60px;flex-shrink:0}
+.header-bottom{border-top:1px solid rgba(255,255,255,.18);padding:8px 0;font-size:12px;color:rgba(255,255,255,.88);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{background:var(--amber);color:#fff;font-weight:700;padding:2px 12px;border-radius:6px}
+.container{max-width:1000px;margin:22px auto;padding:0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;padding:18px 20px}
+.counter{font-size:13px;color:var(--text2);margin-bottom:12px}
+.counter b{color:var(--red-2)}
+.sec{font-size:13px;font-weight:700;color:var(--text);border-left:3px solid var(--amber);padding-left:10px;margin-bottom:14px;line-height:1.3}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(6,1fr)}
+.s1{grid-column:span 1}.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.s1{grid-column:span 1}.s2,.s3,.s4,.s6{grid-column:span 2}.header{padding:0 16px}.header h1{font-size:18px}.header-top img{height:40px}}
+@media(max-width:480px){.header-top{flex-direction:column-reverse;align-items:flex-start;gap:10px}}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label,.f .lab{font-size:12.5px;font-weight:600;color:var(--text)}
+.f small{font-size:11.5px;font-weight:400;color:var(--text3)}
+.req{color:var(--red-2)}
+.f input,.f select{border:1px solid #bdbab0;border-radius:var(--r);padding:9px 10px;font-size:14px;background:#fff;color:var(--text);width:100%;min-width:0}
+.f input:focus-visible,.f select:focus-visible,.btn:focus-visible,.seg input:focus-visible+span{outline:3px solid rgba(21,87,160,.35);outline-offset:1px;border-color:var(--info)}
+.f input[readonly],.f select:disabled{background:var(--surface2);color:#3d3c36;opacity:1;border-color:var(--border)}
+.f input.bad,.f select.bad{border-color:var(--red-2);background:#fff7f6}
+.err{font-size:12px;color:var(--red-2);font-weight:500}
+.err:empty{display:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;border:1px solid #bdbab0;border-radius:var(--r);padding:8px 16px;font-size:13.5px;font-weight:500;background:#fff}
+.seg input:checked+span{background:var(--red-2);border-color:var(--red-2);color:#fff;font-weight:600}
+.docrow{display:flex;gap:8px}
+.docrow input{flex:1}
+.msg{border-radius:var(--r);padding:10px 14px;font-size:13px;margin-top:14px;border:1px solid transparent}
+.msg.ok{background:var(--ok-l);color:#1d5110;border-color:#bcd9a0}
+.msg.info{background:var(--info-l);color:#0f427b;border-color:#b5cfec}
+.msg.warn{background:var(--warn-l);color:#6f3c00;border-color:#edcf9c}
+.msg.crit{background:var(--red-l);color:var(--red-2);border-color:#ef9690}
+.alerta{font-size:15px;font-weight:700}
+.alerta span{display:block;font-size:12.5px;font-weight:400;margin-top:2px;color:#5c1010}
+#datos{margin-top:16px}
+.btn{border:1px solid transparent;border-radius:var(--r);padding:10px 18px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-red{background:var(--red-2);color:#fff}.btn-red:hover:not(:disabled){background:#7f0303}
+.btn-dark{background:var(--head);color:#fff}.btn-dark:hover:not(:disabled){background:#3b3b3b}
+.btn-line{background:#fff;border-color:#bdbab0;color:var(--text)}.btn-line:hover:not(:disabled){background:var(--surface2)}
+.bar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.tray li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border);list-style:none}
+.tray li>div{flex:1;min-width:0}
+.tray b{display:block;font-size:13.5px}
+.tray p{font-size:12.5px;color:var(--text2)}
+.tray .btn{padding:5px 12px;font-size:12.5px}
+.gate{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.gate form{background:#fff;border-top:4px solid var(--red-2);border-radius:12px;padding:26px;width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px}
+.gate .lg{background:var(--head);border-radius:8px;padding:12px;text-align:center}
+.gate img{height:52px;vertical-align:middle}
+.gate h2{font-size:18px}
+.toast{position:fixed;bottom:22px;right:22px;left:22px;margin-left:auto;width:fit-content;max-width:420px;background:#18180f;color:#fff;padding:12px 18px;border-radius:var(--r);font-size:13.5px;opacity:0;visibility:hidden;transition:opacity .2s;z-index:60}
+.toast.show{opacity:1;visibility:visible}
+footer{text-align:center;padding:6px 18px 26px;color:var(--text3);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div>
+      <div class="mincetur">Ministerio de Comercio Exterior y Turismo</div>
+      <h1>Padrón de beneficiarios de la Red CITE de Artesanía y Turismo</h1>
+    </div>
+    <img alt="Red CITE Artesanía y Turismo" src="data:image/png;base64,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">
+  </div>
+  <div class="header-bottom">
+    <span>Dirección de Centros de Innovación Tecnológica de Artesanía y Turismo (DCITAT)</span>
+    <span>Versión de prueba · Actividades del PAA 2026 &nbsp;<span class="pill">2027</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <div class="msg warn" id="avisoPrueba" style="margin:0 0 16px" hidden>
+    <b>Vista de prueba: el formulario aún no está conectado a Google Sheets.</b> Para revisar cada caso use estos documentos ficticios:
+    DNI 11111111 (figura en el RNA), DNI 22222222 (figura sin correo), partida 11111111 (asociación), RUC 20100000009 (empresa).
+    Cualquier otro documento se mostrará como no inscrito.
+  </div>
+  <p class="counter">Completando el registro <b id="num">N.º 1</b>. Los campos con <span class="req">*</span> son obligatorios.</p>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2 class="sec">Información básica</h2>
+      <div class="grid">
+        <div class="f s1"><label for="year">Año</label><input id="year" value="2027" readonly></div>
+        <div class="f s3"><label for="cite">CITE <span class="req">*</span></label><select id="cite" required></select></div>
+        <div class="f s2"><label for="tipoCite">Tipo de CITE</label><input id="tipoCite" readonly></div>
+        <div class="f s6"><label for="responsable">Responsable <span class="req">*</span></label><input id="responsable" required maxlength="100" placeholder="Nombres y apellidos completos"></div>
+        <div class="f s6"><label for="actividad">Nombre de la actividad <span class="req">*</span></label><select id="actividad" required disabled></select></div>
+        <div class="f s3"><label for="modalidad">Modalidad de intervención</label><input id="modalidad" readonly placeholder="Se llena con la actividad"></div>
+        <div class="f s3"><label for="tipoAct">Tipo de actividad</label><input id="tipoAct" readonly placeholder="Se llena con la actividad"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec">Datos de la actividad</h2>
+      <div class="grid">
+        <div class="f s6"><span class="lab" id="lbForma">Forma de desarrollo de la actividad <span class="req">*</span></span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbForma" id="forma">
+            <label><input type="radio" name="forma" value="Presencial"><span>Presencial</span></label>
+            <label><input type="radio" name="forma" value="Virtual"><span>Virtual</span></label>
+            <label><input type="radio" name="forma" value="Mixta"><span>Mixta</span></label>
+          </div><span class="err" id="e_forma"></span></div>
+        <div class="f s2"><label for="fecha">Fecha de inicio <span class="req">*</span></label><input type="date" id="fecha" required max="2027-12-31"></div>
+        <div class="f s2"><label for="fecha_fin">Fecha de fin <span class="req">*</span></label><input type="date" id="fecha_fin" required min="2027-01-01" max="2027-12-31"></div>
+        <div class="f s2"><label for="mes">Mes <small>(en que culminó la actividad)</small></label><input id="mes" readonly placeholder="Se llena con la fecha de fin"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec">Ubicación de la actividad</h2>
+      <div class="grid">
+        <div class="f s2"><label for="a_region">Región <span class="req">*</span></label><select id="a_region" required></select></div>
+        <div class="f s2"><label for="a_provincia">Provincia <span class="req">*</span></label><select id="a_provincia" required></select></div>
+        <div class="f s2"><label for="a_distrito">Distrito <span class="req">*</span></label><select id="a_distrito" required></select></div>
+        <div class="f s6"><label for="lugar">Lugar <span class="req">*</span></label><input id="lugar" required maxlength="80" placeholder="Nombre del lugar"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec">Tipo de beneficiario</h2>
+      <div class="grid">
+        <div class="f s6"><label for="tipoBenef">Tipo de beneficiario <span class="req">*</span></label><select id="tipoBenef" required></select></div>
+        <div class="f s6" id="w_otros" hidden><label for="otros">Otros beneficiarios <span class="req">*</span></label><select id="otros"></select></div>
+        <div class="f s6" id="w_otroTxt" hidden><label for="otroTxt">Especifique el tipo de beneficiario <span class="req">*</span></label><input id="otroTxt" maxlength="60"></div>
+        <div class="f s6" id="w_persona" hidden><span class="lab" id="lbPersona">Tipo de persona <span class="req">*</span></span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbPersona" id="persona">
+            <label><input type="radio" name="persona" value="Natural"><span>Persona natural</span></label>
+            <label><input type="radio" name="persona" value="Jurídica"><span>Persona jurídica</span></label>
+          </div><span class="err" id="e_persona"></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec">Datos del beneficiario</h2>
+      <p id="espera" style="color:var(--text2)">Seleccione primero el tipo de beneficiario.</p>
+      <div id="bloqueDoc" hidden>
+        <div class="grid">
+          <div class="f s2" id="w_docTipo" hidden><label for="docTipo">Documento de identidad <span class="req">*</span></label>
+            <select id="docTipo"><option>DNI</option><option>Carné de extranjería</option><option>Pasaporte</option></select></div>
+          <div class="f s4"><label for="doc"><span id="lbDoc">DNI</span> <span class="req">*</span></label>
+            <div class="docrow"><input id="doc" autocomplete="off"><button type="button" class="btn btn-dark" id="btnBuscar">Consultar RNA</button></div></div>
+        </div>
+        <div id="estado" role="status"></div>
+        <div class="msg crit alerta" id="alerta" role="alert" hidden>FALTA ACTUALIZAR DATOS EN EL RNA<span>El beneficiario figura en el RNA sin un correo electrónico válido.</span></div>
+        <div class="grid" id="datos" hidden>
+          <div class="f s4"><label for="b_admin">Tipo de administrado</label><input id="b_admin" readonly></div>
+          <div class="f s2"><label for="b_ident">ID_ENTIDAD</label><input id="b_ident" readonly></div>
+          <div class="f s6"><label for="b_nombre"><span id="lbNombre">Apellidos y nombres</span> <span class="req">*</span></label><input id="b_nombre" maxlength="200"></div>
+          <div class="f s2" id="w_tieneRuc" hidden><span class="lab" id="lbRuc">¿Cuenta con RUC? <span class="req">*</span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="lbRuc"><label><input type="radio" name="tieneRuc" value="Sí"><span>Sí</span></label><label><input type="radio" name="tieneRuc" value="No"><span>No</span></label></div><span class="err" id="e_tieneRuc"></span></div>
+          <div class="f s4" id="w_ruc" hidden><label for="b_ruc">RUC <small>(inicia con 10)</small> <span class="req">*</span></label><input id="b_ruc" maxlength="20" inputmode="numeric"></div>
+          <div class="f s6" id="w_creacion" hidden><label for="b_creacion">Fecha de creación o inicio de actividades <span class="req">*</span></label><input type="date" id="b_creacion" min="1850-01-01" style="max-width:260px"></div>
+          <div class="f s2"><label for="b_region">Región <span class="req">*</span></label><select id="b_region"></select></div>
+          <div class="f s2"><label for="b_provincia">Provincia <span class="req">*</span></label><select id="b_provincia"></select></div>
+          <div class="f s2"><label for="b_distrito">Distrito <span class="req">*</span></label><select id="b_distrito"></select></div>
+          <div class="f s6"><label for="b_direccion">Dirección</label><input id="b_direccion" maxlength="250"></div>
+          <div class="f s2"><label for="b_constancia">Constancia RNA</label><input id="b_constancia" maxlength="20"></div>
+          <div class="f s2"><label for="b_celular">Celular</label><input id="b_celular" maxlength="20" inputmode="numeric" placeholder="9 dígitos"></div>
+          <div class="f s2"><label for="b_correo">Correo electrónico</label><input id="b_correo" maxlength="120" placeholder="correo@ejemplo.com"></div>
+          <div class="f s2"><label for="b_edad">Edad <small class="rl">(representante legal)</small> <span class="req" data-req="edad">*</span></label><input id="b_edad" inputmode="numeric" maxlength="3"></div>
+          <div class="f s2"><label for="b_grupo">Grupo_Edad</label><input id="b_grupo" readonly placeholder="Se calcula con la edad"></div>
+          <div class="f s2"><label for="b_sexo">Sexo <small class="rl">(representante legal)</small> <span class="req" data-req="sexo">*</span></label><select id="b_sexo"></select></div>
+          <div class="f s3 pn"><label for="b_instruccion">Grado de instrucción <span class="req" data-req="art">*</span></label><select id="b_instruccion"></select></div>
+          <div class="f s3 pn"><label for="b_auto">Autopercepción <span class="req" data-req="art">*</span></label><select id="b_auto"></select></div>
+          <div class="f s3 pn"><label for="b_lengua">Lengua_Materna <span class="req" data-req="art">*</span></label><select id="b_lengua"></select></div>
+          <div class="f s3 pn"><label for="b_discapacidad">Discapacidad <span class="req" data-req="art">*</span></label><select id="b_discapacidad"></select></div>
+          <div class="f s6"><label for="b_linea">Línea artesanal <span class="req" data-req="linea">*</span></label><select id="b_linea"></select></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card bar">
+      <button type="button" class="btn btn-line" id="btnLimpiar">Limpiar</button>
+      <button type="submit" class="btn btn-dark">Agregar a bandeja</button>
+      <button type="button" class="btn btn-red" id="btnEnviar" disabled>Enviar a Google Sheets</button>
+    </div>
+  </form>
+
+  <section class="card tray" id="bandeja" hidden>
+    <h2 class="sec">Registros por enviar (<span id="cuenta">0</span>)</h2>
+    <ul id="lista"></ul>
+  </section>
+</main>
+<footer>Los datos personales registrados se usan para el seguimiento de los servicios de la Red CITE.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="gate" id="gate" hidden>
+  <form id="gateForm">
+    <div class="lg"><img alt="Red CITE Artesanía y Turismo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAY0AAAB4CAYAAAAOj67PAAA6hUlEQVR42u2dd7gkZZXwf6f73hlmYMgIigkRcFEUUFGCgAoGcJEkSZEgYCC7K0rY1dUVxEhQFGVVQFFcFHWBVT5EcgaRIBKWHAYYYQYYZube232+P95z6HeKrurq7uo01HmeenrmdnXVW6fOe3IQVa2ISF1V9wQOAtYBxilh2ECBecBFwJdF5P9UdUxEpkrUlFBCCf0CAVDV44EjSnSMDDwG7CQiV5eCo4QSSuir0FDV3YGzgJoJkUqJlqG2NmrAGPAc8AERubIUHCWUUEI/hcZNwFvs/6XAGA2oAVXgGWCbUnCUUEIJ/RQazwCzSlSMHNRNyJeCo4QSSugbVExjLWE0310dWBa4QFU3FZEpVR0rUVNCCSX0kvGUUAqOEkoooYRSaJSCo4QSSiihFBol5BccpeuxhBJKKIVGCbkExyYiUlPV8h2XUEIJpdAoIfV91kxwnKeqawJaCo4SSiihKBBVnQ/MLFGxRMEkoRXM6SKyt6pWRaQ2qMWoquQiRhEdhnX0cl3DgotBguEgqcjUe/XMzXBexL06paei33En6+jm3qXQWDKhTqjuvw9Yx+IbMuyMyCyiijGQ+kv5BRojqAI6SIHfA0Ghae/W3r8sCc+7JEOZYbMEW5HANLM4Blrwp6pLA9MJbVCaaUU14HkRmTSBRy+sI1VdyhSktHU0FcAiMrfANSxHdm1UHVgoIgv9vRnDlVEVpN4U1d4zqroasAawor2LfwD3icgTseZcoCaepL8FIrKggOsuY3usHXrycydF5NkC1jAdWLpdmgbmdYrfUmiU0Etm4RXq3wJ2MSY4liI05qnqvcCfgLNE5KGI2RS1jr2BYzPWkdxYFeARVX2biCwqyFo7H1g3un6z+z6vqg8D1wO/E5GLw2MM1s3YIe6rUULGR4G9gLcT4m4xzFXV64Afi8jZLjy6wXf03r8KfBxYCCwFnAB8udMOCtF7OBn4cE56imm9ClwGbN8pjUdr3xP4eps0/RjwNmBBJzguhUYJ/YBlgRVanLMysCawNfAFVT1SRH5QMKOcmWMdSY1wfsG4WDHHGlYCXgVsDByiqpcCnxOR60dJcEQCY13gNHseh8mEZrw88D7gfaq6L7CXiMwuSFDPMpw7Y126oEf069bI31nDGfeyBa1hRgc0vbANq+RFUGbVlNAPmDKCnbTPLJg0BvJ9VT3QmE5R9Sa1NtYhkaApEvzetZy4qAFbAJer6m4F46PXLqmaqr4NuNwExpQ9EwS36Vh0+PuZMOFxvaquHLurCqS/ooTuDPuspjBobfKOKwXTVb3fNF1aGiX0A8QOD9D/GjjXNlvdiHgDYA/TwLxN/7dU9TwReaAgV1VyHZcA37Z11FLOX+CMriAfu6/Btb5vAH+lUWczDXgt8F5g04jpTQfOUtXHROTSYbY4PMVbVVcBfmvW1aTxGzHXzFnAbfZsrwN2ssMZ8Dlm5UkOZpgX5/HRLaMG+Jo9R+xqnGU0NSMShJ8DnkjQ3uxIuBRBU37dy42msmh6IbCoY5pW1flawpIGNft8SFVnFKStdUJbY/Z5pq1ngX0ekXL+eqo6R1Xrqjph5/5rfK0u13FYYh0/HgBObrF7+/NtnnHujqr6lOFj0s6/R1VnqKoM4p3mdUvZ56nRszpNHprxu21UdbaqHlkw/f0w8d6P65amMu45TVXnRntxUlVX6uHeOjDxbGf2+v2WlkYJg4CZRvRjNDK7qiJyq6qeARxOY9jUBj1cxzTTiuN1vEgz67FGv5zhIqkZqoj8RlWfBi40TXaKEPfZSUR+Zr8bqlb4kVtqdUKQ1jXgCvCfInJixKw1gegLVPUtIvK4vRcd5jRxE44SafBqVlVSmK+oqvMia9Lfb62HNF3NcMN1RdNlTKOEQUDdMj+mRGTK/l03ZnJfwpReukAzPs20r6Qc/agZqCVxYUdNVaeJyJ/NnefV/grs0GOcdAPOU95nLhoX/o8Cxxqjrfszxoe53B634Hd92OuKbN1T8ftLYdTN3nEv6aqnNF1aGiUMhLG4paGq8SacUtUNY2UOeCraCEWB+823A+7kxX5z91HfBWwzSOFqWuO5wK40/PFvMMY6zFlU69MIOo8DF4vIAhMM9TQmPApFqEMKTtPbtKDpe1X1/SKineK6FBolDALmu+aVMPd3AHYzYnfT/8oeaWIQgpZZUysnB+0BEZG61WzEjGE5Qr3BgiFmsisnBP39XqTYQnsvBUZ3NL2MHak01e2NSqFRwiBcF/+sqiuwePbU+sDmEbMeJxQh/dqYzSC06ulDgrfxxIav0/CNDytMpTxDCYOFrmm6FBolDEJovMuONC1onJCv/3ERmVtUZXgE7me/jFDV+6IgtGlu8watPZrA/KdIWAA8WWCFeq/g4YRWu565RDLXG8U8SoujM5q+CvgOiwfdY5p+1nFbthEpYZRBafhcFbgCOFJEruyBwIiF0z0ics5QIsRqHYzR7h2tW4Eb7f9Vhix7KsLt1cakxu1vW6rqq0XkwWbtO6L+Wt6fqoxtdIb3e3tN06XQKGEQhH0fcH+kDb2N4Id1belsExjTRGSih+uZYU0M09ITPZBb6yED86SASqSEe5ffuqoeDWxEo1WFAD9L4HOYoG4C4BKCe3FVE2wzge8D20ZTJV+Ib5gQUVXdBThfROb3SGFY0mEpo+mkpVEYTZcptyX024QG+JGIvEdEthSR9xDy+SWyOL6lquuJyESPB0gtEJGFIjLfPpPHIkuP7CVzftbuMRGln6qqrqmq3wf+03DiAvV8EbnM6yGG7QUbrioi8hxwXMRj6sA2qvo7VV0zTlc1IbKKqp4EnA2cq6rLWBKAlNumI5p+vlc0XVoaJQwC4qI6FZHfqeoPgQMIsYzpwI9VdWPTPot2VbwQW1HVH5DeqsJdZieKyB0Fa76+hi+p6qM0XHPTgFcCbyFkSNVotBd5ANh/2Blp1B/re8CHCDUbE2YpbQe8V1X/BNxqf1+b0KjyZfb/rYFrVHUL4KnSVdUWPW2Sk6ZPFpHbO6HpURMaw0I4pfbTpsvCTeLINK6rah1wBvNZ4D2EiucF5rI6RkS+ZN/XCqKfWvS5lh2t4HfAHQW991okCAC2zMDZhAmLKnATsIuIPDYibhtf30cMf/6ciwgFm9vZEcMiGtk9t9DoxqoF01+vcVeL6LXX1mCSpte0oxWcD9zeCU2PintKI2Y9DEep9bQHyxjjW9o+ZyTcGYjIfGAfw69//0VV/WCBnV09fjGd/K2si1ZWfAjTeIs1VCLr4mhgUxH5v1Hx80fv9RmzNI4DniM75XM6MAc4XET2MJooopXI0gn66+WkUiG0Kq9GtNZLPju93zQ9KpaGJLSXYTEFS8hHmFcaA3TN+db4+6iFxBWqejiwlZ07Dmytqhd2+e59HXcA55F//oGb8kV2JD2f0MU2bQjTFPAMcC9wLXCFxQcYtcBwVHU8CRxlLshdCB18X28CVIG5hCrmC4Ff2RyNSgGtRPy31xLa7Tv93dxDz8Ui4FeRYKqZsCz6fn6tuzqk6cc6XdOwzwj3B7wf2JHGQJxBafruJtkO+GbGxh8WvD0MrG3tG0ZhRnjpu26Ol5GuXfD54HHgXlXHafQVey5OwR3FCYU9wFcuS24gysCQCw2ftHWqiHxqiF7qssAj5nZpZzbvS1JoWNA7xlEqA2zihqoXOCtaOhTyRa6hkoNeJFKOlphCN3v2Co2U4mbfFZ7e3ATn2kuLLUnD7QjAdq3JQdD0sLun/EVfmaOFdT/X9CxhcM6mxqCrlJClFdXbOLfWw3UUObWt57hYQumg3kybjr8bdZx3SsPe3VdVpxHcaNpEGRwDpovInEHR9LALDa94vcaQOTXoTWfVrKqql5nQKN0pJZTQmQAvIbJOonnqvyW47uJZHVOERI75wGdU9X8DGvvPD4c5oOvIuIcQFBwWLc2J/dIRwGEJJZQw/AKjQqikX8EExlrAK4CX27EaoXZnCthbRC4YlMAYFaFxjUngsSFb142ELJdKaW2UUEIJHQqMOCbxSxMYkzS6I3h7/kuADUXkkqyZJC91oeFw2bCZ1RasmkMjda/sj1NCCSV0AlXLHDuRUM8yRaPJozd8/CHwPivsHHhm2TALDU9vvXoIGXMlIdBKS6OEEkpo18qoWt+t/YCDCZ0QMOvCecxhIvJJYGpY+o0Nq9DwYfT3EmIaw8aYy7hGCS9VRifxUWKkK4FRU9WdgR/Zn2cQkpPGgSeBD4rIiZ7COyyZd8OaPeV1Btd6G+UhK/aJ4xpzCdWmw1ivMdBNkee0TjdCl21FNLq/9uF+uSFRANere+bGe1Q/oWm/i85x3HZdW9JG/UFH98px/XZwVO1gnXX73Szgcyw+TwbgPBG5U1Wni8iiDnGYpyao7RThYU+5dffPUDHjKK7xtKreRGi0V9ZrRBuy10K+qOtHGz6T+QxCaRmkouSKWrJ+wpjtNGNwUyIy2azGwvDasVLQ6/qDPNfPWxDbyXuK7v+TFuct6mIP1ts4N7fgHVah4bOjhzGe4eBDTi4zoVHGNRYXqu8l5JpriqZfAe4QkbvbJVpVnU7oX9SJkF4APA08DjyW1OwT/xd7lqXsHfdM8zd8zBGRq+ze0+wZx3pwn9kicl0zvEc9n3yC3oaE2e0bAmsAKxM6SFSBSVV9FniCMFjrVuB64K8i8nwnDClyeS1LY2Z8FlyC9XbKc5/onb6G0H6+nlBKHUd/E5F7WlVot0Ebl4rIM/58toZ1gHVTvBROh88DF7dbJW7XfzONPmeSQgv/EJEr25VI83W4oGaf91p/GobRd+oaqqq+O7HuYcLhQ6o6o184VNWq+bo3yLnO6+38SjsMRVVfXgCO5qvq31X1TFX9iKrO9HtE96nY5+p9em/XRM/6MlWt9+g+FzVzq0Q0Laq6l6pe0+H171fVH6jqO9ulPU+tV9X/yHmvL8S/a+P6n2lx3cdMsNCMPiMaeUXOdb7FrxWt4fgcv/uHKUm58BjFm5ZS1QdzXH9KVV/Vzj4c1mZ7EOIZk6b96RCv8ybgKcp6jdjsPsRwsYjEHI3omCTMzNjMqv3bbev8jF1nKuMezY66/X4msA7wMUJX0ltU9QARUe/Omrjfsx3eL88xweLdUP2ecwu+p99nfpo7yiqSLwN+CrzDvp6K1lBvctSicxR4DfBJ4GpVPdXduTmVgpqqLg3sF9FJGv3UgE+atl9rUzFyXCxKufZqhAmCM1sw7HZoMQkLW6yhBsxr10tje/DDwKui52x2LDIL6QCfuDiqQmOo4xlN4hrzCAHxYXWj9cvy8qrWVxAG70BjgFCzw9/roV24MDs5PDioLD6cZ03gVFX9jaoubZtICrhfu2ujD/esNHFJ1VR1U0Ib+82MAdYjN/ZY9NvkUY3OcdwutN8+1QavcYa3C6EiGhpzR5LHuH3/WmB7+107iodk4Gfcnn8D4ExzDVUzBEcenEuba4iPTpRZV9yqLZ5TgU+o6jJ5Be8wCo2qPchVI8CIHX+XRlrH0PHzfuHCNu5+FsuotRD4/p4/5DOjezwPvNmGrUQbyKtvdwD+x1wCS3w2nOFcVfXVhAl7y9PoLt3N+5huFs1Jbezjuq3n4Dbo1i3bonmFN0fdUVW/ZgV41SF/l1V7lxsDm0RCI4t/1QmtSj6SV/AOm9DwgM1DwN+HmBEnGfJlQ4ZP16KfABb1ui165FaYCexPI8jWimnXjLl8ukf40yZH1l4YN3P+3cDx8YyHlGvluW6eNXVynXjPdHJERrMo8G1gpUhgNINmLpiphFVCpDD8PqpirrdieHbOlqbh52FgrnhsrKqbGMMskrG74Pi8qu5j6f9DnXEauYfbEaIKHOzeglEUGgDXiciiIY5nJNd7M6EYZ1jiGjVby886MNs7sg7tPjsRGqvlHU7lm34vVV2e9v3SeayJZqN6s1Ikx+37gy37hMj9IpF7K3l0s6ax6LMTazfvMW6fMyPr0OMYO9BovZ3GWKqRm6qacEs5w5mK8PH9Dt7noW0yvBfcMT3iFd6Z4oequrnXjQ2pxVhX1dcC2+cUuvEe3AB4d5744rBKzaGOZ8RS3fzBz6rqDcAHGXy9xiQhlnAxcIoRU6/z/evGHA5pU2i6tbEysIeInGKaXFEzU54j+NYlEgjLRhslzc/sG+4A4CD7+1xjtmm/WzqHoJwgBB+bCfkqIdjeLtxNCMTm2St+n9sTSuM29u+plGfwZ74UOIcwt3ySUJi2hjGcdxLiC/77mwjxkZZ1DBHDW8f2kLbBm/xdflhV1xCR+woei+uCvQqco6rvsHsMw2yfxZQHE2ifJLRQn2oDh67kHQr8KY/5NUzgzHYU4hlJv+ClEcEPUmCMA38AdjYmRY9dU551szkhGypNaGqKIuBM+kCbIV2EgPMNczRwOo3A5nRCF9HPEUb2pllE/rf3mNb1KLBehoARY5CvT7mmr+dM4EjSh4lNtuFK9PvsJyKdNvV0XK+XQ9BcKiJbZtDBDMJ8mY8CuwE/Mq01D3N1hveZ6F2NZTxz8h34rIlPAl+I9mSRe7wGrAL81hIGnh8iK8Pdw8sC+2R4kdL24Jh99wFVfQNwZ5bgHSb3lMczHgH+lnjIYQZf4+UJwTcogXEOsJ2IzKfhr+4HHNZC0Ke5cXyDrwu836y3opSZ50RknojMEZG5IvK4iFwhIh8GromYQbO1QkgdXdUqo59scjzhnzm1zvl2/mMp15vbIUOjnSSCyGXktDErj0JnBYfxdcatHmC6iCwQkYtEZB8TQmclBFMrhrcSIf05y62S5v51a2MfY5y1HtQl+UC4NxPcvvW8bTr6oWzbPt8NWJWGezrvHvT3NA58plX67TAJDSeG622mdXVEpns5k/wrocpYBiDsvJ3yT0XkIzQ6YvbUUotSNV8PbJuy4X0Nvzb8ZCkD7fqz8zA6MebmRU/T7bszM9biG2smsKJbVMlmfVaoJW0wj2br6bYB4Lgx8+mqOi3HESsSfr/5Odw/mwE3qOoRqrqxqq5oLUQWeqsLw8d0EblHRJ7JaeX6Pt/TcJ2Wdfc88POU/SVGMy8Ddu9hHG/MlLMPq+o3PRV3CHhQzSzig1Lo2WuTriV02dAme8zf88dMgKcK3mEUGpenmFBDCaYZV02zv34AbjU35U8WkX1c4+xTR0ynn08T4ii1DPfT4YQ4S7NAtBPse61ytqgsGG9IqF60F22wuW0wCuJrRNd64bPT9TS5Zru4PwO406zzO1OOv9vnrYT0yqRlcleLZ/B3uB5wPMF9fKeqXq2qp6rq/qr6JnsuFyBjrYRgZGWMk55BV7N730qImT2ToZgpcJC9317F8dx99i+q+nFgNgN080fK9Vb2ftIUNyGkP58YCdnkO64BKwAfzxK8wyQ0fIFXjpBrKqmZXtLntdeMYI8VkUOiJnHaB2L1Db8CsFcKsboQuVpEHgL+O8NEdpP6oALXXzVX15gxsTEsYwjYKIcCk6zSHkZYjRCAzjrWsM+1aRTFxc95Pq2zwJzReNX3yoTg9wGEIUG3AH9R1S+p6utEZKpJZX2albGtra2ZW8VjRueIyFO2VjIUjzcBW7sy10NeVSe0NN+Z9qu2e6Fsp1npnlTwHCHWeaH9e6wJn3L336fNeq0Ns9BwwpgN3DYAbb1oK6kfJqubxkeJyNHGEOt9dOn5hv8oIb8/q5jvNGMe/49Qg1PNMI93VdXVCir2e8aY10L7nBKRCWum+AlaZ7o9CTw25EqMuxqyDm//sSB+DsexiNwE/MZwMdHCuomrvuM6DSE0APwi8FdVPU5VZ7RoIVJPMDxSGN584GyjodMyeFeSgfbqnbmAnUboUrvsILwjUWHmGwlT/5plnbmldr6IPCUiTwP/kyJ4Pb64FrBtWnxxWISGE88NIjJ/hOIZyfXfSsi0kR4LPdfIzhKR48y8r/UZZz63/UCaF/O55fE0odK4IiLPAWenKAVuHs8C9u2SPv13u6jq0ar676p6jKp+VVXPM21rmRZWjwI3jQA9eu1I3iON+XwKuMMY4VQO946noY5FWqtbIssQspguUdWXGWNLti7x6uW3AlukCHBfwx/MUq2aYnYnzTOkXPHY2t1lBSge9RYuu+mEzK2BvHujywNp1JM02wsC/NRiThUa7dgrGcI6Nb44TJZGrKmPVPuGKK6xALiuD5qpb5jjPce9n0xNVcfsfh8E3kDzVEgn4F+ZW8HX91/GWKoZzP4AS+HsNAvGr7M98J/AfwBfAY4yV0iF1kOzhNC0b9jpMY+l0awS3Gm3bp9PElp8n0+jgI9IgLSiL4ksETWLZSNCAkQ1bd8QWoakKVn+Hk/1ZxWRSeDHGQzdU4QPatI/rJu9liU4+v/Sw76oq+oqwB6kxzIqhJjVH63lfR24iBDnyhK8m6vq22gSXxwWoeGLumLIXQGtNg30vg+VB7UeB+5pNgCnj5bVoS02mxL6OK0IrGhZGY8DN0SWRfI3NUKq6/YFZMHE7pOpBANMYyaeWHADoctpJdFOZBQtDW80OKPZc3v6qIjMFpEPERpOugLnAsQZZLO2Ic3WNI2QabQZsE9UsxFn3a1OiAlkMbwHgFuNhlawz4todGjVFKa3m1k59Q4Ujxc6UwD/S3pq9iAVCrd+9waWo7l72J/jd8DyqrqKCZnl7W9pgtd5zMHNlNFhKO7zDfykuXdgNLvFDku9Rq81nKptxPUJPZo0w2pQQnZPkpint8CRm8e/6JIW2n0HLjCeA/a2grNhn//+CCFWkWePTRgjJ0VwVM3lcQ6h+nkD4AOEYVBvJhS3jSWum5XT75rsvoSgcT3xd29u2ayYz6+5KqGCXRJMbYz0iv4pY6R7i8jXO6je9r28kFD7cCPphZuDsjJqlj7+qYx34Dg9wHDdDL9jKftGgZ1V9WgReThO4R8GoeG+zButHUdlWAaod6id3A48THs9mNo1l9U20+tV9bYUrb3X7riDabSeGMvQwlbsgNHXgXdY5e1VfZoR70HEp4CdROT2IZxN30wT3wv4M+k+7TR3VDNXlU/rm0aIkf0F+AtwnGXJrU1oGbKRHW9soWm7P31tVV1eROZ6W5s2mlsuRfsxA98jn1LVE4GJDpt2Lm3T9rYnpBnPGhLBUTWFZjvgdZFLLg2W68B6nSLUKe1PSG54wZU1DFpUUkMfds0ui5FWRWQhoYimlxaTE+7nbfNX+jSZz3sEvZww8yCP+6iTTq4vuL+6jNXUWXw4UNYaa8DvgY1F5JIhFxjNNnmuw1OPY3qJigtXU9UNRWTCM6us4ntcRJ4WkWtF5Acisi+wPqEj7Q00LxaLYRlziQB4PGxnYPWcTLhdGnIGtwbw4S7cnFMmbG4HdqcRexm0+zx2D+dZi3aIQwizNpYmii8OA4P2NYxyPCPevNCo1+iZpmGEs4eqHmnBwWofBIfPzPiEMYJWMzPSGFqe51NgO8v57zT91gOzYy3u65voyyJylzHJUREY86zNyYR9tjo89VgTmqsSKopvUNXTVXULc1UtNPp6QXHwOI+IXGqMq1VAuB65h2odNLfstKtwZhZQG8rgNBG5gNAqZ6CNCqOss3cQen3lEYjSAQ49jrM6iVkbg3ZPvTDcnNCGo5faeT81gCvI35q4G2FbA461SXPHWKuLnmRSRX7UGQQfaZbS0Y42Vs0wj91newTZwchmdCWE/lJ3EQrado7ovdmGGQfOUtUNgYW9nkFSoIKyn6puSf62/I6bs0TkkchdtAyh2Z0AH7fjdpsnfhmh4nw2oZ2Hquosc418gfTEAv/7HGBOFADfEngr2XUyeWlIUujQFatNbFb5tV0U+02aInGiqq4NfIb2usj2wqtxaMLr0Az39TZ4SdY424NV9Qy/3qCFhhPNX0Rk3gjHM5Kutr8BDxKygHrpA/Umaker6iwROdQ0wV50tnU/6o6E2cNZftRKQc+mwN6q+lVC+4i8gsMr5U8WkbNM6N0KHEt60LVG8Nkfa3gcttbXaULjkx3+/npCEH3cZtfsRhixOhUx4jfacajR8dOE9u11gr97tSbrSe5vAa4RkYVWT1RPaP+VAmhIM+5fMTfn7qpdbYmpqL/TWsDWAxAcLnRfQ5h/kqWYSgFKqwveDYEtROTPqlodBksDFo9njKzQiOIaE6p6TR+EBpG5fIgJjn29iV7BAjjPzAzfvA+Qr3mjEAKrYynfeTvqPUTk+x3MBlnG24gQeiZtR2h90UzgVSM8/l5E/jQicY08NRTNGOlkghkeHL2/anRuPfrbSnY0u17WOz4lutfaNJpbZvGfm8muTnfaWt6EfZbisb2qvkZEHkh26m1zbzuedyU0/luH1kHoXngXDiB9ZoavcZ5Z2Vl70L9bm0awXFLe72GEhIuBWxp9iWc0Y6A9tGriuMaufcKjd9/cx9wGe4jIZFHP6Gm2hJz7jVq4FWrAh0TktpzX/j3woZRrdjtro+6T1iyldF/CcKDxFO3UXTz/ZVP7nhsBN1W7DKseuyNMc92KkFKbfAdxFbkmPiXDNYQx/GnAf5uGOm40+WnSZ2Z4p4NbRGSDnPSzMnCPMb3kO03O2jiqGwXO05JF5GnLqLra7tuvjKop299ZHRPcyv6SiJyYE4cHE5oZNnsnXqy5jQn8uwcZCPd4xlxCWh+9sjJS0gt7mdkEofFiP0atOoyb4NgZ+L1lPGhRwXFjnFlBRQ+KXyUit6W0Eo+PcVvbj0n3p7rl+UbgfV28s5pVsd8BHEN2ywUvLvzOELW+7t0mDJbYFw3Pky200riQUDLo36dH/oVQ3V+l0dxyz4x94Uz/dFvbeAsaGhOROaT3UooVgX2N4U50uQ+clv5OqOHwdWuP35MnoexqbsG05o5eZ3S24ShrH3ryzK/M7TiW8hwuiD4lIgMtXHphvrZJ7krRGp0HvlR1P1W9WVVvseNmVf1EfE4PXG5/B+6j932omgmODxDSR8cJaZbSJbG6H/WDsVuDxaus3f//08b+kqwW4H7+HwlNDLFrT6UcBzUh5KkWhyYER1VEvmXu0DFjIMnrQKg23kdVt2ljJnSe9bRLB3mu2enhMNPwUCEkHkh031oOhugB11rEyMYJ7Ui2tsFSVRPAuxNab0+kPBtYc0J//hY05AkaP4l4SjOcTxBmbewcKR71HDiqpQiOKRMcfzR3bbUF7aalfOdeQ7TuTyf2XHw4Xi8QkdlYDCQDhzU753F7XzW7RrO1TxGq7JdHVefrYGDSPr8SaTyFS2f7/EuT+98Yn9MjYfWzxLP2CxbZ5+Hd4jZq/XBajvs+b20eyCOoomt/M+dzbWrnvyrn+Z9J3MeHJq2lqgtz/H6Bqr4uGrSUXL/4p6o+muN6p7V6H9E1X9ZjGtkysUc+oKpnq+o/Us6vq2pNVafsqNnfknC3qu4f70HDzzKqOjvHus5tR5lzi0NV781x7QfMAkdVD8px/u1ZtGyBfVT1pBzXWj/Ch9Pj13P87ulozTvlfLfvd0siD6+yc7fOee2vDTKm4Zvw8qLjGcnCJUKbhXqkOVSBBfGmj1wwRcY1LiW0Dh+En7tOmMJ1Al1Ui5tWNW7a99kpsQB341wjIk+1EUvx4PoPCRX0WVkwVUKx1pWEtM8zaLQjSTv/7zFtRT7pu83S3C7FzHdtexqwqYjcm0MInk3IPqpn4KedWTELzWqb0SO38OzEe/4D8Afr17QpsDkhLXZNQjLCeMq7WWiW4vVm3f6PiDwf48uCyK+2vT5FdqbTSW1axj5f/N8y3ieRS+yVNAZT/SrlfH9fd+eIMVTMbTtl7z+Nhp9q4sq6IWMN/p7mRFbYK4zO6hnnzwX+bDjPtQft3EuAHxA6ODSjYX+upURV55uJ2u94hhDSKNcUkTlFBRxTgt5X2EaIhcblIrJ5q992swZVXZfQT6udgqSiXH8VQjuTtSzdUfo1nGnY29qPwhoHgJOq++wTf1+a0LJmFcLcCOcVC4xBzQYejZs6jlg1fQltwqAsDZfkt5jAKCyTyZj1OI10u5k00gRjxr2yqi5vxC/mP50sOK5xF/B/hLzuQfWskSKZSg781zq4tuTETT3yZVfbOT+xxnamuuUqlsx5PW2Hzns4ee5FzxX1nfJ34XtiPnCvHXnWWk+jgV7gKOGKlrz0mZfm8tBzzmu9iI46WHNb5/doj+ughIYj74rIVVXvkqn5SzsZ2CZC7kzTkki82H8ypv584xJ6npmaXWVX+cQrM5uvHrDQKEby9FBz9Nnd/VxP0c/TC/wMQltPvgtjiFmWss88rw2Yhuq9prmir9XBmuvDsMcH5Z5yBrqtiFzQrTnr7gZL6XuMdF93K1gIvNy6cXblwoiExj6EtNJ+Vo/G7qm1RWRB6ZIpoYQSioBBWBoesHmO0KceiktJFbtuXLzVUkuKzn2O4mIP/kxX0chzLqGEEkoYaRiEu+SFedoi8ngBGr23fE4WH7UqQiLt/MQ1OzaX7ff30MjCqJckV0IJJZRCo31LAxrphx0F+zyGYUUqHmTKqmjNu7bJxDW7qeVwt9tVpdAooYQSSqHRoRJun13VZ3hQyAp7xq1gZlVCPKOTayqhR82qiWsWEYC6JPHsJZRQQgkjCf32s3uBzfOEYqC2hYYHzVX1A8C3CPELt1aWI8wc7lSQLU2YwTDP/l9T1QngX0Tkjx0E7F3YXE0jEK6l8CihhC4ZSRPXcZno0R9c9VtoeH3G7SLymMUz2tXiHQG7Auv2YI3N2j/vQeiR1Bazj+Ia9xKqUN9YCo3CNkK1T3isN+uQnNNKr7XanDlbvNSz9kmXuHghGaSA2GK1CJykXNvjk+r9lFqdR84am5w4rBdV+NuCdrq+T+JdNL1ennOGydKAho/fZxh0AotoNPyKJ7JJAWv0dfq1u+mM6cOLrjShMdL1GsMCg6w4tg1WVDHq1LDgImIk9Q7rHgodWuVCwJ4vWak+g0aDxSlggeGy1kQYtMRRP+gpUpLrPbp+/KxTCcVkhvGyGvC84WoqIcwkDx76LTScoV9W0LXirKci1+jrzJOBlRcuIQxPKa2MYpjJNoQ55b1UcMSs4tvi/mSquhZhmlkrq/HPIvJEWoagMb5tMzR0v/7NInJns+sYo9iWznpU1Qiu2CcIrUCedEYSJZrUczBCVdVXAO+i9ejXa0Xk/lZZk5EruGYtzd9F6If1ZsLkyBUSQmO+qj5J6Cx9K8H9faOIPJVz/ZsR5mEn1+//v1JEHu60e0XUWugNwFsy7nOniNzcTlapZ3tGleOrA1sQ5t+8idCzahaNgW3PqepjhAmjVwGXiMj9ud97H7vc1qPOoa+MF9gm8r1D5Kl96CA7mbc7aQtzFFVdI+o+W+8xrmv2+ZAxJrSguRpDICy8M+cTfaLbr/m7j2jvszl/u1WsATZ5jtVzXucLSfqLrrGUqs4r4DmfUtVrVPVrqvr2pPbaSrtV1R1y3me/Vnspuuaqqnqsqj7Y4TM9rqpnqer70/ZAdK8/trjWFXnwkUa3RrNLqeo9Le5zSju8Jl6Pqm5mzzu3TTw9p6q/UdX35nnv/XSTuNS8E3gselmVdg6gkrcHS5HWR3zvNtfrL+BBQtuSGBcldA5Pm6Y8SWOWQ5HHIjflm9x7YeKc5DEZfWZBnTD8Jp5f0WwNC3qIC9coVwDeAXweuE5Vz1PVDSzpJA+j9FkOEy3wuagVE7R77kEY+XqkWRb1CEfu4omLc+ssPmOiTpihsTuhe+8FwFiG8vRsxvongE1VdV8fwtSBi7oG/Cuha/CiDPzMb0eBtvW8UlXPImSk7k5ICKol8JWGqxohAWgH4CJVPVdV18x6zn66p9yXf2GX/sMJQ9iiPq59kZlrXU39UtU/mrlYxjW6h6od0iNceqZfJcWFWSV9Ap204dasRteSNtZQNC5ihuIur61U9WAR+VGOzME4sFrNwKfkEBjHAF+xP09FOGg1i7zZPScIGZbP2rXS5sxXMtbvg9SOt/HEudv/+1x7VX0t8AW7zrSMdz3ehsCYMivqp4Rpfi4cKmQnJTS7t7dD3x7YQlX3E5Hf+H0GJTR8oavYrNm0l9cKnHjenEEsRa/5jar6T5GG0wmDq9O82+6SHHeghd+67Ic1PJCc+T1lzO2HNt/7lF62PI8Exl4mMJzBj3X5TD4H5OsWu6BDnlMDVgaOF5FPmBaehxeIxTK+ZRp9rQPh1wxXU6q6G/Bzu143ve1igT9lVuevVXV/ETktKTj6KTR8UXsDe3Xpoqk0uW4v17w5IWhUL2BT9nrNgxAQL2ImeYRBSnB4vMAW9SW8WKPMy6DGIiXpu6p6o4hc2wvBYQpGXVVXA06MLPE05lpL4R9JC69GYzjYjT66uAteUCPMGv+JiFzRCheRIHwfsGO0niKE61YmMNyLM5bDimzGi9LeuwI/UtV/iMi58bMOqmFhUamx0uc1V0Zozf0QFhV7ppNVdfNIOxRCDGd73+CxgIgySX4RueswzfZQ4MJykE9PLWciZpPFcFzDFuA7Nm63F5aha84HEPzxWVqz5mC8tYSQ/H70PEWku35XVd8WSDk1M84TFaYBJxSBN99vJlzPip6n0gIXzdyCNdJdqJWINk5X1ZuB+33fjg2IcLWAa8iIrXlJdEu56X0GYeB9DG8CDhaRb5spP5XQlD4G7Jb4zc3AJTk1wkoTq7NIqCxh70yb0HCedHV3rW4MvFNEru6BQK8Zk92+hWLl311NKLZ9xJjf8sDrCKms6xPSS/38x4DfJIRJN56HKbvPoSLyrZi2UwThZwmze7q2Mmy/1VT124QZQa2Eaxx7u4+QXj2LMDa52kKRdZfXLOC7IrKtC8JBtesexY1Y1le8mIJrxkCuMUL+LCHw6AT576r6S2B2ZJWoqi4HHM/i2TsCfEJEJtKydSKNrg58wCyTZub1FHA4sG/KZtVIEdgOuD9DC30iobGNGvi6Lwf2i9wsVUJ20Y7AwRF9p83vFsPV1UXuhahOYkVjZmkWva/5F8BH09yfVqOwNaGLw9bAWSLyXLOAbheCow58UVV/BbyodiMKfr8S+DcKSHyJlK23EjKkajkEhhKG0p1GqP+YsKmmryeECQ5n8TESzfZSDdhGVbcUkUtUtVrOeCihW6jbJvmyWQ6rRYS7HCFwuKcJgoppX18kFBy5iVwFThWRm/JoscYw7mqxyR5NuCjS4FYReSCHgOw0iDos8KyI3J3429+By1T1QUIftzTB6Jb9Bjlx2okVH88fT2OEAA8lXJ1x77kpEXmEkE30U3OZ3m8acq3A9dZNAz9BRHZqUm/mFvg37LxWwe92lNODW7wDtygXAh8RkfMTC5sE7gA+r6r/C/w2sswk43qHYY1Xy7TPErq1NtQ2yTzgCKMpjTTaj6nqZlF173pG+LWIGc0BjomskTyaV1ptzDS7zrScjzDTfjeWcr0lxcKs2vOMR882ZsL8B/YOqqQHmHGFoEexpgmy25B4s8/PquqPVPXdqrqiiEyKyEI73AU63RIqLhORB23UQZGCzml7R1XdJq5liSyCLU2JatdCHUuxxmqquiwhFZqMa7pVc6CInO/7IYqxiO8TEbnErPGsfefxkK1U9WUiUiuFRglFuql+DlwabSqHk8yEd3N5LNJiKsAxIjLHNbSc96w3O2j0TcrLJBb7XZNjSUkJ1ibPOWUCYEHkhst63mm9WJd9zrEjaw1itLMfcDFwp6peoaqnqOr+qvp2VZ0pIotEZNIFY6/I3tZ5UtR1wYt5xwhZYEWB8+kNCGm/9RSrwAXUjSLyE3PJTcR0HM0KmrDvfwP8mfQSCLfSlgY2Ki2NEnoBh0QaoxPiBsBuqroNoSdOLdJibiCk9pXZUj2W7aYNV62lRdWtDnNPvCKHe2Sha6tFWqr27icI8RLXlrPAY2ErA5sSkjB+CFwH/E1Vz1DV7WgEo3thMTptrwkcZbQ7bp8HEurIioqD+drf3AI/Lmx/nvd57bwzc7q83lwKjRKKtjbGROQW4LuRteGm7wnAf7F40E0JWSjlRMPew6S1FJ+wz5q5duqE1iHL03AZNnN5ADyc0HyLhhOaMMA0l4nTVdw6RIHXAHsCvwNuVNU9XNPugeBwGv+cqq4LTFog/kv0puvDq3NaJDeaZdHKSnYL5OYWLi8XXK8uhUYJRUPNNNcvAY9GG1sIKYKrRWZ9FThdRK4qrYzeynP7XEVVN7amdpuo6uaquqtlAB1Fo31IFlyTwxrpVOGoisg1wFdpFJjVcjxb1c4foxGk9n5O65nWfZaqTjdrS3qA2+mEtNQ6cKwJ4LS2MN3AcjmFxpw27/cUIabUqrRgFgwu5baEJdPaUItdzFPVI4Cf8eJCK99sTwNHthP8LqFjNwrAO2nMsWnmfqi0+K4OnJvTfdSN4PCEiCOje7nWnqc+q5KwkGqEFNWlgJ0oruYqtjYUeLd1qN2V5gWIRRT25l239IOgSiih6M2fDIpLpAlWgC+JyGzaCH4vwVZAv6BZp9Nai3W4i/EcEbnD3m29h7RTEZGjgPcS5u54/ykXGnF31lZMtEKoQ5ggdHHd21JhO1GWp2heIEkkiD5NY8ZHM4FxF607H2dZe3Nb/Nbfy8vapK+VCUkOrQTbvFJolNBrOITQWlxYvIPqDcApFpgdRYHRqsOyxuZ8hrCYaUymFUwUtG5h8caE1RZMyiuO5xBSXYvW0psJjroJpotFZAtC4sTJhNoC1+DHaKSC1nMIEKezw73wrgPt/lngO9E9m+G2lvH7R816auUCzOLJ9+cUGu/IKTQ8QeDtkYKQhYf7S6FRQs+sDfu8BbiHRmzDifqXllM/ql1u/9FiU/ozrZky+8Xns7wqYmhZG3zOAJ7Re1I9C+xgRXN9sQrN4hg34XGZiBxCiE+8hVDJ/D1CptXTkfCTFoy4Qmjn8Vp3o7a5rOVMaFxIenpqNQWPAhwN3E5n/a+cnm5uYY34M30srstogWslNJDNomen4ZtLoVFCb30h6QQ7qkVzvtkfaKEV+rN90JhsxYqqPBA7Zn9/X+K6aUzogQTz6NY9lec5K4SxqVtGHV3r/aAZc1FNRsJjOiHT51YROV1EDhKRTYB1gPcDP4msjTT3kQvB1dt03cSMU4GDaKSUt8Klp9zeJiI/NTdQN3T3V7NY0qwdF2ZvJGQlThEGT1Vj+rP/T7N05H0I8a609GCPac0ljNAthUYJPdUYtZPvhlkO2ufdpv2nuWvcetjKKoYnvCrZjkWqugawP+ldW92/PJcw7RK6d+UJrQPBHsO4FFg/b2uXggSGF4Cerqo/VtV1THgscuvAqr2XsorvJ0XkQhHZl9DmQlrgSMk55CiFcS9vrVi+E73jPHBoCwuh5T6ydPbnCW0/smjBBcc3VHVPF74J+qtZcd+OwClkpwf7e79ARJ5W1WopNEooob3NWxWRZwnpp0q6H9gZ9K9U9UBVfbkxu5VUdQfgT4ShXGnBR69qv842a6VLQVsnxGIWtRAc7j7ZAHhbvyzCqO33WoRmg/sAf1XV36vqXqr6Wqu3WGQtQ5IB5VbCwN/HU11YbVOGjy8D97ZwNb3QYFFELra/LerQyomFxHfN0hGyZ4pUgTNU9eequoWqrmgtRZZX1U1V9cfArwlZZVlZaf73E/wPZcptCf1w6cRznXseTO217LDPM4EP5dhsS9tGP44QC5lFY4Kj0nqK288SzLxdcOZ1GY3hZzsQ2lw0c0nEDQRPN+Ex2Ycpi97M8kB71kWEJIF/tmOhqt5JCIg/QIhnAKxoa9y6hdUGoVXKPV0IDe9h9ZyqHgKcl/JOXBF4Fjgi72jYFgqLJwjcoaqnAZ8ivTW6RK66Pez4B/AMsAyhZirGQRoN+/V/KSLXu8VZCo0Seg3L8OIsnekj/Dw+++F3hBTKtVqY954AMItGNlU9EgRpgrZCmIFwTkFdWueLyIP275Nsmty2KYLDZym8AfiaiByWMTeiCCtDDK8rAR83nE1j8eSJpQiB8LfkEOjNBOcYcJ61Se/K3WausfNV9deE2o8kDv1+XxGRh20QU94MuCyeXI9qWD5IqH7P6kzsa6mYorJSgiarLZS9MRO0h8f1VKV7qoRew1XAlYR5DpfZv+/rQtsbuIvKtOJFhHkEztCzmuxVo43q1kWWkPHaic+KyAK7X7e4SnYB/qRp62mWnwuJQ1X1PWYF9GqeSNWe7+OE+dRxXU81gb+pJkerVFEh1Ed8vaC0YW9Jcphp72rXr5lwqJhFdKLhrBYx8G5pDxGZC+xC6AVWbXHdKounvMfDmbKsU6fr3ZP1VC81oaGU1cf9ZrJ7ichmIrK5iGxh/z7LvquN6DN5AeMFhGFS4zSKv7K04ArZ/my164wD3xGR3xYZhLZNXzMG8AghQJtVt+Da5WmqOitilr2wMqaZIEuz2hx/Y02OrDbhrokfISJ3mgDuNqGgboLuYcKQpTF7Z1WzkCrAYdaEMVaOtIh3aDRxHWHS4fM0Jgp2S3/uknJBtIuIXJykwZeKe6rZnNxRncQ2WlI6MIUXVcguAS3HffN+wVpjH5LYdO0wV41cGuPA90Xks70qfoyaS55pGTTbt3BTrQF8W0T274GbyjvRbk9IofW9WcvJ5NKYurtXKsBXReSEgrPAvM/a94B1gVWjd3i7iFzoY4s7qAnJ+/7+qKrvIcTX1iqA/rxw8kFgL5vU96KJhy8FoRH77mbb52o0UuZKF13v3TmDEBC+EepNGK/SZUDeMqnqxhgOVdW/EYLdKyQYV1pmiiZcBWOENg3HiMh3jdHkneeRVRVdT3zGQk8IrS82IwSUpxL7wdc3AeynqueKyAUpzDfGt7SxRo8RXWX424fG9Mf4upA+kjamsUp0PAp8XkR+lkNg1FPW7zioZ9D1p5opS00smqSLKO3+eehvyp7pWlXdiJDRdQCNeGE98SxpOKtEFlyNUPNytIg8kTYid0lnmK6t/JwwQGRt02beAZzVwjQvYbRhesJdEB/VxGfHgiNyF5xKyOL5Do0Ov2PRPZqtwb+fDZwEbOACo80BUMtE10vex90mM5u4qirmrz6YxXs8xWt0HAL8UlVfQyMgm1RAq3a/Zs87Lfo+iUMVkYet59SbCFXf5xpeJOGGqmbg0td/rzHRDXIKDAw/zdZfTeCmmTVdTR4p704T12yGnxltWhwVEZlrVfNvJbRceThBf1k4qwCPAz8CNhKR/U1gVNNmqouqzid7Nu+ogqeLHSMiX0152ccAXyE9dW2UrauKEc/aIrKgDymTQ+MOMytgbXOrtGrRcaWIzO8WPzFjUtXlTHvflFCduzohhdVjH8+YYLmdkBhwhYg8nbxOzvtWgHcRsouyGNWTVqgniRnbjq/NjWFlVVRPI8xUfzD6nX+uAmyYgW9fx60i8mizdZgQq0V/W86EyPqGx9cS0kVnmVLgs7CfBh4iVLBfBVxjCQQt8Rmtf31zMWXRyxUi8ny7tBLdYxawcYZlXAEeEZHb2rlHEnfRfTYhtF95FaFdu9PfPOMNtxu+rorpr5WFu6QKjUlD0HEicpT5YeP0vUoQ1DKlql8jDKGZpPNq0VJolOAMXJoxKZ+aB9QyvtdBdPwdJtowBui4qGWcM2ba9mTKOWOGay3p74XvxoqgvyUxpuHM/3uRwEgST816sIxZIHMW8JklTHCUDDxHMLDIDC7fcK75EaU62n1qLb7v2MrJc1oaQ/BK97wKSTNGHD1TR7+P12LacBJPRLjyFFcy8DlVNL10Sys5cdSx4tCC/upYrUi39Ceq+gzpLZxHVWCcISJ7tTK1YrNOVc8gjIlcEgSHWxoPAmtZn5nS0hi8Bh0zxhJKXI4kziqEsvpmGSajKjDOBfbO5ZsL33lQby9CM7BxWg9KGXoasfd5rwmMSrm5Bgtxw7gSGyUuRxlnFeAbvHjewagxSC+IuogwblHIma4YnSP22z9FgmMUiTKuOv5u9GwllFBCCV1DRUR+AXydLtMPBylECbGZi4DtPTDWjkR1X6BVcG4fCY5RZLYe8PqmiPzaC4xKUi+hhBIKYbieE66qexIGjKxjTGcUGGYdeIRQh3F85IrpyGKKcDGNkFH1UUK65KgI00nC7IWTLT+98hKev11CCSX0AP4/ehOamuEPKegAAAAASUVORK5CYII="></div>
+    <h2>Padrón de beneficiarios 2027</h2>
+    <div class="f"><label for="clave">Clave de acceso de su CITE</label><input id="clave" autocomplete="off" placeholder="XXXX-XXXX-XXXX"><span class="err" id="e_clave"></span></div>
+    <button class="btn btn-red" id="btnClave">Ingresar</button>
+    <small style="color:var(--text3)">Si no cuenta con su clave, solicítela a la DCITAT.</small>
+  </form>
+</div>
+
+<script>
+/* ═══════ CONEXIÓN: pegue entre las comillas la URL /exec de Apps Script ═══════ */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxF7zzNdUlND5OPHF-IjgzpgYGbGm1fLwG57QqmVyASfLQ865-iYYESbVJ8O_xOXzCI9g/exec';
+/* ═════════════════════════════════════════════════════════════════════════════ */
+</script>
+<script>
+const citeData = [
+  'CITE AREQUIPA','CITE AYACUCHO','CITE CAM\u00c9LIDOS SUDAMERICANOS',
+  'CITE CHULUCANAS','CITE HUANCAVELICA',
+  'CITE SIP\u00c1N','CITE UCAYALI','CITE UTCUMBAMBA'
+];
+const citeTipo = {
+  'CITE AREQUIPA':'Privado','CITE AYACUCHO':'P\u00fablico',
+  'CITE CAM\u00c9LIDOS SUDAMERICANOS':'Privado','CITE CHULUCANAS':'Privado',
+  'CITE HUANCAVELICA':'Privado',
+  'CITE SIP\u00c1N':'P\u00fablico','CITE UCAYALI':'P\u00fablico','CITE UTCUMBAMBA':'Privado'
+};
+const monthNames = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+// ─── Consolidado de Actividades PAA 2026 ────────────────────────────────────
+// Columnas: CITE | CODIGO | Nombre | Modalidad | Tipo de actividad
+const consolidadoActividades = [
+  // CITE AREQUIPA
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.6",nombre:"Organizaci\u00f3n de \"ShowRoom Joyer\u00eda\" Museo de Minerales (Nacionales)",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.1",nombre:"Organizaci\u00f3n de ferias, ruedas de negocios, Show Room (Locales)",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.5",nombre:"Participaci\u00f3n de Show Room \"CasaCor Per\u00fa\" (Nacionales)",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.3",nombre:"Participaci\u00f3n en feria Festival de la Innovaci\u00f3n de los CITE's de Artesan\u00eda y Turismo - Exhibe Per\u00fa 2026",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.2",nombre:"Participaci\u00f3n en Feria Nacional de Artesan\u00eda \"De Nuestras Manos 2026\"",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.1.4",nombre:"Participaci\u00f3n en ferias, ruedas de negocios, Show Room, (Internacionales)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE AREQUIPA",codigo:"5.1.2.2",nombre:"Promoci\u00f3n de Artesan\u00eda mediante canales de venta f\u00edsicos",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE AREQUIPA",codigo:"5.2.1.1",nombre:"Reuniones de coordinaci\u00f3n con Instituciones, p\u00fablicas, privadas entre otras.",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.4",nombre:"Curso de Capacitaci\u00f3n en Bordados del Colca (Costura y Patronaje; Bordado de Accesorios; Bordado en Prendas de Vestir)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.6",nombre:"Curso de Capacitaci\u00f3n en Fieltro",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.8",nombre:"Curso de Capacitaci\u00f3n en Joyer\u00eda Especializada",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.7",nombre:"Curso de capacitaci\u00f3n en Joyer\u00eda General",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.2",nombre:"Curso de Capacitaci\u00f3n en Tejido a Mano y/o Tejido a Punto",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.3",nombre:"Curso de Capacitaci\u00f3n en tejido en telar o tejido plano",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.1",nombre:"Curso de Capacitaci\u00f3n en Transformaci\u00f3n de la fibra de alpaca (Categorizaci\u00f3n y clasificaci\u00f3n de fibra, Desarrollo de hilado artesanal, Te\u00f1ido Natural)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.1.1.5",nombre:"Curso de Capacitaci\u00f3n Tejido a punto (M\u00e1quina de tejer mec\u00e1nica)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.2.2.1",nombre:"Programa de capacitaci\u00f3n en Ingl\u00e9s para Artesanos (Virtual)",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE AREQUIPA",codigo:"2.2.1.3",nombre:"Seminario sobre Ventas en L\u00ednea (E-commerce)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE AREQUIPA",codigo:"2.2.1.1",nombre:"Taller de Fotograf\u00eda de Producto para Artesanos",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE AREQUIPA",codigo:"2.2.1.2",nombre:"Taller de Storytelling y Marca Personal",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE AREQUIPA",codigo:"4.3.1.1",nombre:"Acompa\u00f1amiento para participaci\u00f3n en fondos concursables a unidades productivas",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE AREQUIPA",codigo:"4.1.1.2",nombre:"Comunicaci\u00f3n y difusi\u00f3n de la oferta de servicios del CITE",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE AREQUIPA",codigo:"4.4.1.1",nombre:"Desarrollo y promoci\u00f3n del seminario de innovaci\u00f3n de la artesan\u00eda (Arequipa y Caylloma)",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"4. Exhibici\u00f3n/Exposici\u00f3n"},
+  {cite:"CITE AREQUIPA",codigo:"4.2.1.1",nombre:"Difusi\u00f3n de Programa de internacionalizaci\u00f3n",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE AREQUIPA",codigo:"4.1.1.1",nombre:"Producci\u00f3n de material audio visual y/o impreso para difusi\u00f3n de actividades y logros de los artesanos, amautas o con reconocimientos",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE AREQUIPA",codigo:"3.1.1.1",nombre:"Estudio de identidad cultural para la artesan\u00eda textil Arequipe\u00f1a",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE AREQUIPA",codigo:"3.1.1.2",nombre:"Validaci\u00f3n de Insumos para fotograbado en joyer\u00eda.",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE AREQUIPA",codigo:"1.1.1.1",nombre:"Asistencia t\u00e9cnica a talleres artesanales de la l\u00ednea Textil",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE AREQUIPA",codigo:"1.5.1.1",nombre:"Dise\u00f1o e implementaci\u00f3n de experiencias tur\u00edsticas",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"6. Desarrollo de servicios"},
+  {cite:"CITE AREQUIPA",codigo:"1.2.1.1",nombre:"Dise\u00f1o y Desarrollo de nuevos productos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE AREQUIPA",codigo:"1.3.1.1",nombre:"Implementaci\u00f3n de Calidad y Mejora de Procesos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"7. Implementaci\u00f3n de est\u00e1ndares y metodolog\u00edas"},
+  {cite:"CITE AREQUIPA",codigo:"1.4.1.1",nombre:"Pasan\u00eda en la L\u00ednea de Joyer\u00eda",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"},
+  {cite:"CITE AREQUIPA",codigo:"1.1.2.1",nombre:"Servicio especializado dentro de la l\u00ednea de Joyer\u00eda",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"9. Soporte productivo"},
+  // CITE AYACUCHO
+  {cite:"CITE AYACUCHO",codigo:"5.1.1.4",nombre:"Adecuaci\u00f3n e implementaci\u00f3n de paneles informativos de la RUTA ARTESANAL de grandes maestros",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE AYACUCHO",codigo:"5.1.1.5",nombre:"Ejecuci\u00f3n de acciones de articulaci\u00f3n comercial, posicionamiento institucional del CITE y promoci\u00f3n de la formalizaci\u00f3n del Artesano en la regi\u00f3n Ayacucho",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE AYACUCHO",codigo:"5.1.1.3",nombre:"Fam trip y press tour vivencial de experiencias de nuevos talleres que integran la ruta artesanal de grandes maestros Ayacuchanos.",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE AYACUCHO",codigo:"5.1.1.1",nombre:"Organizaci\u00f3n y Ejecuci\u00f3n de Ferias locales de artesan\u00eda.",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE AYACUCHO",codigo:"5.1.1.2",nombre:"Participaci\u00f3n en Ferias Nacionales",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE AYACUCHO",codigo:"5.2.1.1",nombre:"Reuniones de coordinaci\u00f3n interinstitucional en promoci\u00f3n del turismo y la artesan\u00eda para la gesti\u00f3n del CITE Ayacucho",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.4",nombre:"Curso de capacitaci\u00f3n de herramientas digitales para comercializaci\u00f3n artesanal aplicadas a l\u00edneas artesanales priorizadas.",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.6",nombre:"Curso de capacitaci\u00f3n de la linea artesanal de Cueros y Pieles",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.9",nombre:"Curso de capacitaci\u00f3n de la linea artesanal de Imaginer\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.7",nombre:"Curso de capacitaci\u00f3n de la linea artesanal de Joyer\u00eda y Orfebre\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.10",nombre:"Curso de capacitaci\u00f3n de la linea artesanal de Talla",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.5",nombre:"Curso de capacitaci\u00f3n en Fortalecimiento en Costos, Presupuestos y Finanzas para Artesanos aplicadas a l\u00edneas artesanales priorizadas.",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.3",nombre:"Curso de capacitaci\u00f3n en tecnolog\u00edas de trazabilidad artesanal a las l\u00edneas artesanales priorizadas.",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.2",nombre:"Curso de capacitaci\u00f3n en ventas online usando Tecnolog\u00edas digitales aplicadas a las l\u00edneas artesanales priorizadas.",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.11",nombre:"Curso y/o Taller integral de gesti\u00f3n empresarial",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.8",nombre:"Programa de capacitaci\u00f3n de la linea artesanal de Textiler\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE AYACUCHO",codigo:"2.2.1.1",nombre:"Programa de implementaci\u00f3n de storytelling comercial aplicadas a las l\u00edneas artesanales priorizadas.",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE AYACUCHO",codigo:"4.1.1.1",nombre:"Campa\u00f1a de inscripci\u00f3n y actualizaci\u00f3n del RNA",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE AYACUCHO",codigo:"4.3.1.1",nombre:"Exposici\u00f3n de piezas artesanales en la Casa de la Artesan\u00eda Ayacuchana",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"4. Exhibici\u00f3n/Exposici\u00f3n"},
+  {cite:"CITE AYACUCHO",codigo:"4.2.1.1",nombre:"Seguimiento operativo en la planificaci\u00f3n y ejecuci\u00f3n de las actividades e indicadores del PAA 2026, del CITE Ayacucho.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE AYACUCHO",codigo:"4.3.1.2",nombre:"Socializaci\u00f3n del estudio de materias primas y t\u00e9cnicas de dorado de procesos productivos artesanales",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE AYACUCHO",codigo:"3.1.1.1",nombre:"Estudio de materias primas y optimizaci\u00f3n de procesos productivos en las l\u00edneas artesanales del CITE Ayacucho",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE AYACUCHO",codigo:"3.2.1.1",nombre:"Estudio e investigaci\u00f3n de mercados para la l\u00ednea artesanal de Talla (Piedra de Huamanga)",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE AYACUCHO",codigo:"1.3.1.3",nombre:"Asistencia t\u00e9cnica en demostraciones pr\u00e1cticas de t\u00e9cnicas artesanales tradicionales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE AYACUCHO",codigo:"1.3.1.2",nombre:"Asistencia t\u00e9cnica en la mejora de proceso productivo en l\u00edneas artesanales priorizadas Imaginer\u00eda",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE AYACUCHO",codigo:"1.3.1.1",nombre:"Asistencia t\u00e9cnica en la mejora de proceso productivo la l\u00ednea artesanal de Talla",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE AYACUCHO",codigo:"1.1.1.3",nombre:"Cocreaci\u00f3n y dise\u00f1o de productos artesanales innovadores",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE AYACUCHO",codigo:"1.1.1.1",nombre:"Dise\u00f1o y desarrollo de colecciones artesanales.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE AYACUCHO",codigo:"1.1.1.2",nombre:"Dise\u00f1o y desarrollo de empaque, embalajes de productos artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE AYACUCHO",codigo:"1.2.1.1",nombre:"Experiencia pr\u00e1ctica de pasan\u00eda en procesos productivos (Pasan\u00edas)",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"},
+  // CITE CAMÉLIDOS SUDAMERICANOS
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"3.2.1.1",nombre:"Autorizacion como ente certificado para competencias laborales en la cadena de valor de los camelidos sudamericanos",modalidad:"Articulaci\u00f3n",tipo:"6. Articulaci\u00f3n regulatoria y de reconocimiento institucional"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"9.1.1.1",nombre:"Compromisos de gesti\u00f3n a nivel multisectorial - Planes de trabajo / Convenios / Acuerdos a favor del sector artesanal local, regional y nacional",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"3.1.3.1",nombre:"Desarrollo del Plan para la creaci\u00f3n y promoci\u00f3n de marca colectiva para productos artesanales.",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"10.2.1.1",nombre:"Gesti\u00f3n de acceso a financiamiento para sostenibilidad del CITE",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"2.1.1.5",nombre:"Gestion del showroom del CITE CS",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"2.2.1.1",nombre:"Participacion en ferias internacionales",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"2.1.1.3",nombre:"Participaci\u00f3n en Ferias nacional de artesan\u00eda",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"2.1.1.2",nombre:"Participaci\u00f3n en Ferias Regional de artesan\u00eda",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.4.3.1",nombre:"Capacitacion de mujeres clasificadoras en fibra de alpaca (NTP)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.4.2.1",nombre:"Capacitacion en buenas practicas de esquila electromecanica (NTP)",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"5.2.1.1",nombre:"Capacitaci\u00f3n en mercado, tendencias y comercializaci\u00f3n avanzada",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.4.1.1",nombre:"Certificacion de competencias laborales en la linea textil artesanal de artesanos de la region Puno",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.2.1.1",nombre:"Programa 1: textiles tradicionales con valor comercial",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.2.1.2",nombre:"Programa 2: producci\u00f3n artesanal textil comercial",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.2.1.3",nombre:"Programa 3: nuevas t\u00e9cnicas \u2013 fieltro con fibra de alpaca",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"8.2.2.1",nombre:"Desarrollo de seminarios de innovaci\u00f3n artesanal en la l\u00ednea textil y sublineas textiles cam\u00e9lidos",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"11.3.1.1",nombre:"Difusi\u00f3n de informaci\u00f3n t\u00e9cnica para la mejora productiva, calidad y cumplimiento normativo en l\u00edneas artesanales de la cadena de valor de los cam\u00e9lidos sudamericanos",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"10.4.1.1",nombre:"Difusi\u00f3n de programas de financiamiento para unidades productivas",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"11.3.2.1",nombre:"Ejecuci\u00f3n de acciones de difusi\u00f3n sobre la artesan\u00eda (charlas, streaming, redes sociales, etc.).",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"6. Posicionamiento institucional y de marca"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"11.2.2.1",nombre:"Encuestas, L\u00ednea base de l\u00ednea artesanal, caracterizaci\u00f3n de la poblaci\u00f3n objetivo (Censo).",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"8.3.1.1",nombre:"Promover la participaci\u00f3n de los artesanos textiles en el concurso de artesan\u00eda textil regi\u00f3n Puno",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"5. Reconocimientos institucionales"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"8.2.2.3",nombre:"Semana de la Innovaci\u00f3n",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"8.2.2.2",nombre:"Seminario y congresos nacionales e internacionales",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"8.1.1.1",nombre:"Sensibilizacion sobre la innovacion de productos artesanales y turisticos",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.1.1.1",nombre:"Desarrollo de estudios o investigaciones de mercado sobre producto con potencial escalable.",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"3.1.2.1",nombre:"Dise\u00f1o, desarrollo y validaci\u00f3n de soluciones (tecnol\u00f3gicas o mec\u00e1nicas u otros) para la mejora la cadena de valor de los cam\u00e9lidos sudamericanos",modalidad:"I + D + i",tipo:"3. Validaci\u00f3n de prototipos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"6.3.1.2",nombre:"Optimizaci\u00f3n del Uso de la Fibra de Alpaca y Otros Fibras Naturales",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"7.1.1.2",nombre:"Recuperaci\u00f3n de M\u00e9todos de Producci\u00f3n Artesanal en Peligro de Extinci\u00f3n",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.3.1.2",nombre:"Asistencia t\u00e9cnica para adecuaci\u00f3n de Establecimientos Productivos de Artesan\u00eda -EPAs con fines tur\u00edsticos de la Ruta Tur\u00edstica Artesanal TITIQAQA",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.3.1.3",nombre:"Dise\u00f1o e implementaci\u00f3n de experiencias tur\u00edsticas de la Ruta Tur\u00edstica Artesanal TITIQAQA",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"6. Desarrollo de servicios"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.2.2.1",nombre:"Dise\u00f1o y desarrollo de colecciones en textiles para mercado internacional y asistencia t\u00e9cnica para su desarrollo",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.2.1.1",nombre:"Dise\u00f1o y desarrollo de colecciones textiles para mercado nacional y asistencia t\u00e9cnica para su desarrollo",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.2.3.1",nombre:"Dise\u00f1o y desarrollo de productos souvenir para el mercado tur\u00edstico del destino Lago Titicaca y asistencia t\u00e9cnica para su desarrollo",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.1.4.1",nombre:"Implementaci\u00f3n de Fab Lab artesanal (con equipamiento)",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"1. Laboratorio de cocreaci\u00f3n (Living Lab)"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.3.4.1",nombre:"Implementaci\u00f3n y adecuaci\u00f3n de procesos y productos artesanales conforme a Normas T\u00e9cnicas Peruanas (NTP) 232.205:2015",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"7. Implementaci\u00f3n de est\u00e1ndares y metodolog\u00edas"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"4.3.1.1",nombre:"Mejoramiento de la gesti\u00f3n de calidad de talleres artesanales textiles (5 S)",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CAM\u00c9LIDOS SUDAMERICANOS",codigo:"1.2.1.2",nombre:"Servicio de esquila electromec\u00e1nica",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  // CITE CHULUCANAS
+  {cite:"CITE CHULUCANAS",codigo:"2.1.1.12",nombre:"Congreso Internacional de Joyeria",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CHULUCANAS",codigo:"3.1.1.1.4",nombre:"Dise\u00f1o y desarrollo de una plataforma e-commerce intereactiva",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CHULUCANAS",codigo:"10.4.1.1",nombre:"Formulaci\u00f3n de planes de negocios para gremios artesanales para acceder a fuentes de financiamiento",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE CHULUCANAS",codigo:"3.1.1.1",nombre:"Gesti\u00f3n de autorizaci\u00f3n de uso de la Denominaci\u00f3n de origen Chulucanas para artesanos ceramistas",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE CHULUCANAS",codigo:"9.1.1.1",nombre:"Gesti\u00f3n para la suscripci\u00f3n de convenio con institucion p\u00fablica y/o Privada.",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE CHULUCANAS",codigo:"3.1.1.1.1",nombre:"Implementaci\u00f3n del punto de venta de cer\u00e1mica",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CHULUCANAS",codigo:"3.1.1.1.2",nombre:"Mejoramiento e implementaci\u00f3n de galeria de exhibici\u00f3n venta de CITE CERAMICA",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CHULUCANAS",codigo:"2.1.1.5",nombre:"Organizaci\u00f3n de ferias, ruedas de negocios, show rooms (locales)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE CHULUCANAS",codigo:"2.1.1.8",nombre:"Organizaci\u00f3n de show rooms (Nacionales)",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE CHULUCANAS",codigo:"2.1.1.7",nombre:"Participaci\u00f3n en ferias, ruedas de negocios, show rooms (Internacionales).",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE CHULUCANAS",codigo:"2.1.1.6",nombre:"Participaci\u00f3n en ferias, ruedas de negocios, show rooms (Nacionales).",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE CHULUCANAS",codigo:"9.2.1.1",nombre:"Reuniones institucionales",modalidad:"Articulaci\u00f3n",tipo:"6. Articulaci\u00f3n regulatoria y de reconocimiento institucional"},
+  {cite:"CITE CHULUCANAS",codigo:"2.3",nombre:"Curso en Bordado artesanal en telar",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE CHULUCANAS",codigo:"2.2",nombre:"Curso en tecnica de escultura y modelado a mano de ceramica de Chulucanas",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE CHULUCANAS",codigo:"2.1",nombre:"Curso en Tejido de Crochet - Nivel Intermedio",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE CHULUCANAS",codigo:"2.6",nombre:"Dise\u00f1o y estructuraci\u00f3n de la malla curricular para el fortalecimiento de capacidades en la l\u00ednea artesanal de cer\u00e1mica",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE CHULUCANAS",codigo:"2.4",nombre:"Gesti\u00f3n para certificacion de competencias laborales MTPE a artesanos ceramistas",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE CHULUCANAS",codigo:"2.5",nombre:"Taller de Uso de Herramientas de Redes Sociales para Promoci\u00f3n de productos Artesanales",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE CHULUCANAS",codigo:"4.5",nombre:"Concurso de Innovaci\u00f3n en Cer\u00e1mica Artesanal",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"4.6",nombre:"Difusi\u00f3n y acompa\u00f1amiento para la postulaci\u00f3n de artesanos a fondos concursables",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE CHULUCANAS",codigo:"4.2",nombre:"Difusi\u00f3n y Desarrollo de contenidos para Redes del CITE cer\u00e1mica Chulucanas",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"4.3",nombre:"Elaboraci\u00f3n y difusi\u00f3n de cat\u00e1logos de Productos Artesanales decorativos y utilitarios",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"4. Exhibici\u00f3n/Exposici\u00f3n"},
+  {cite:"CITE CHULUCANAS",codigo:"4.1",nombre:"Inscripci\u00f3n y actualizaci\u00f3n del artesano en el Registro Nacional del Artesano(RNA)",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"4.4",nombre:"Seminario de innovaci\u00f3n",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"3.3",nombre:"Estudio de perfil del visitante de la ruta turistica artesanal",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE CHULUCANAS",codigo:"3.2",nombre:"Estudio t\u00e9cnico orientado a la aplicaci\u00f3n y manejo adecuado de arcilla de alta temperatura para la elaboraci\u00f3n de piezas de cer\u00e1mica utilitaria.",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE CHULUCANAS",codigo:"3.1",nombre:"Investigaci\u00f3n Aplicada para la mejora Tecnol\u00f3gica de hornos de ahumado en la Cer\u00e1mica de Chulucanas",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE CHULUCANAS",codigo:"1.2",nombre:"Asistencia Tecnica en tejido a telar",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"1.5",nombre:"Asistencia tecnica para la mejora de talleres artesanales de la ruta turistica.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"1.1",nombre:"Dise\u00f1o y desarrollo de nuevos productos de Cer\u00e1mica y fibra vegetal.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"1.6",nombre:"Pasantia Tecn\u00f3logica en la linea de ceramica con artesanos ceramistas de Chulucanas y de Valencia-Espa\u00f1a.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE CHULUCANAS",codigo:"1.4",nombre:"Servicio de provisi\u00f3n de materia prima mejorada e insumos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE CHULUCANAS",codigo:"1.3",nombre:"Servicios de optimizaci\u00f3n y mejora de proceso de quema de productos de ceramica con uso de horno a gas.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  // CITE HUANCAVELICA
+  {cite:"CITE HUANCAVELICA",codigo:"5.11",nombre:"Acompa\u00f1amiento en la certificaci\u00f3n de marcas colectivas y/o individuales",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.12",nombre:"Desarrollo de estrategia de comercializaci\u00f3n y marketing digital",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.6",nombre:"Formulaci\u00f3n de proyectos para el acceso a la cooperaci\u00f3n internacional",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.1",nombre:"Gesti\u00f3n comercial y acceso a mercados",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.5",nombre:"Misi\u00f3n comercial internacional (artigiano - Italia)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.7",nombre:"Participaci\u00f3n en feria nacional de artesan\u00eda \"De nuestras manos\"",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.8",nombre:"Participaci\u00f3n en festival de innovaci\u00f3n de cites de artesan\u00eda y turismo \"Exhibe per\u00fa\"",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.3",nombre:"Participaci\u00f3n en la Feria \"Expo Peru los Andes-2026\"",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.9",nombre:"Participaci\u00f3n en la feria de exhibici\u00f3n CASACOR",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.4",nombre:"Participaci\u00f3n y representaci\u00f3n en reuniones institucionales",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.10",nombre:"Proceso de acreditaci\u00f3n del cite para realizar certificaci\u00f3n de competencias laborales",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE HUANCAVELICA",codigo:"5.2",nombre:"Promoci\u00f3n de la feria artesanal regional y/o local",modalidad:"Articulaci\u00f3n",tipo:"5. Articulaci\u00f3n comercial tur\u00edstico-artesanal"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.4",nombre:"Capacitaci\u00f3n en hilados artesanales en base a fibra de alpaca",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.5",nombre:"Capacitaci\u00f3n y evaluaci\u00f3n de artesanos para la certificaci\u00f3n de competencias laborales",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.7",nombre:"Curso taller en gesti\u00f3n de la innovaci\u00f3n con artesanos textiles",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.2",nombre:"Mejoramiento de capacidades en tejido a punto",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.1",nombre:"Mejoramiento de capacidades en tejido a telar",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.3",nombre:"Mejoramiento de t\u00e9cnicas de te\u00f1ido natural de fibra de alpaca",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE HUANCAVELICA",codigo:"2.6",nombre:"Programa de capacitaci\u00f3n en comercio exterior",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE HUANCAVELICA",codigo:"4.1",nombre:"Campa\u00f1a de inscripci\u00f3n y/o actualizaci\u00f3n de rna",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE HUANCAVELICA",codigo:"4.3",nombre:"Promoci\u00f3n y difusi\u00f3n institucional de cite",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Investigaciones"},
+  {cite:"CITE HUANCAVELICA",codigo:"4.2",nombre:"Talleres de difusi\u00f3n de las normas t\u00e9cnicas peruanas (NTP) sobre la fibra de alpaca.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Investigaciones"},
+  {cite:"CITE HUANCAVELICA",codigo:"3.2",nombre:"Investigaci\u00f3n de la identidad iconogr\u00e1fica de la artesan\u00eda de Huancavelica",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE HUANCAVELICA",codigo:"3.1",nombre:"Investigaci\u00f3n de uso de plantas naturales tint\u00f3reas para te\u00f1ido natural",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE HUANCAVELICA",codigo:"3.3",nombre:"Participaci\u00f3n en seminario de innovaci\u00f3n",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.5",nombre:"Asistencia t\u00e9cnica en el desarrollo de productos tur\u00edsticos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.4",nombre:"Asistencia t\u00e9cnica en mejora de proceso productivo textil",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.2",nombre:"Asistencia t\u00e9cnica en packing de productos artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.1",nombre:"Dise\u00f1o y desarrollo de colecci\u00f3n de moda de artesan\u00eda textil",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.6",nombre:"Mejoramiento de la gesti\u00f3n de calidad de talleres artesanales textiles (5 S)",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"6. Desarrollo de servicios"},
+  {cite:"CITE HUANCAVELICA",codigo:"1.3",nombre:"Pasan\u00eda a la Red de Fab Lab de Lima",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"},
+  // CITE SIPÁN
+  {cite:"CITE SIP\u00c1N",codigo:"5.5.1",nombre:"Coordinaciones y tr\u00e1mites para que el CITE sea un Centro de competencias laborales",modalidad:"Articulaci\u00f3n",tipo:"6. Articulaci\u00f3n regulatoria y de reconocimiento institucional"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.3.2",nombre:"Exhibici\u00f3n de muestra de l\u00edneas artesanales de la regi\u00f3n Lambayeque.",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.4.1",nombre:"Gesti\u00f3n de Convenio de colaboraci\u00f3n institucional",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.3.1",nombre:"Implementaci\u00f3n y/o gesti\u00f3n de canales de comercializaci\u00f3n. (f\u00edsicos y virtuales)",modalidad:"Articulaci\u00f3n",tipo:"2. Articulaci\u00f3n para el desarrollo de iniciativas"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.2.1",nombre:"Organizaci\u00f3n de evento Showroom y/o rueda de negocios",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.1.2",nombre:"Organizaci\u00f3n de eventos de promoci\u00f3n comercial en la regi\u00f3n Lambayeque.",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.3.3",nombre:"Participaci\u00f3n en Desfile de Modas",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.1.1",nombre:"Participaci\u00f3n en eventos de promoci\u00f3n y exhibici\u00f3n venta de artesan\u00eda.",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.4.3",nombre:"Participaci\u00f3n en Reuni\u00f3n de Directores ejecutivos",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.4.2",nombre:"Participaci\u00f3n en reuniones de coordinaci\u00f3n con gobierno regional y/o local y/o instituciones.",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.3.2",nombre:"Curso en Fotograf\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.2.3",nombre:"Formaci\u00f3n especializada \"Programa de innovaci\u00f3n empresarial\"",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.2.1",nombre:"Formaci\u00f3n especializada en emprendimiento y plan de negocio",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.1.1",nombre:"Formaci\u00f3n especializada en engaste de piedras para artesanos de joyer\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.2.2",nombre:"Formaci\u00f3n especializada en gesti\u00f3n empresarial",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.3.1",nombre:"Formaci\u00f3n especializada en herramientas digitales para la comercializaci\u00f3n",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.4.1",nombre:"Taller en habilidades blandas: \"Emp\u00f3derate Artesano\" en el marco de la celebraci\u00f3n del d\u00eda del artesano",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE SIP\u00c1N",codigo:"2.1.2",nombre:"Talleres virtuales en mejora de la productividad y calidad.",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.2.1",nombre:"Actualizaci\u00f3n de padr\u00f3n de beneficiarios del CITE Sip\u00e1n.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.1.1",nombre:"Atenciones de inscripci\u00f3n y/o actualizaci\u00f3n del RNA",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.4.2",nombre:"Desarrollo del Festival de Innovaci\u00f3n en Artesan\u00eda en la regi\u00f3n Lambayeque.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.3.1",nombre:"Difusi\u00f3n de los servicios del CITE, concursos, investigaciones y/o estudios a sus beneficiarios.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.2.3",nombre:"Levantamiento de l\u00ednea base de artesanos con potencial comercial",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.4.3",nombre:"Orientaci\u00f3n a artesanos para participaci\u00f3n en concursos de dise\u00f1o e innovaci\u00f3n.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.4.1",nombre:"Participaci\u00f3n en Seminario de innovaci\u00f3n",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"5.5.1b",nombre:"Promoci\u00f3n de postulaci\u00f3n y/o admisi\u00f3n a fondos concursables (asesor\u00edas, acompa\u00f1amiento a artesano)",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"4.2.2",nombre:"Realizaci\u00f3n de Encuesta Anual a artesanos beneficiarios del CITE en el 2025.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE SIP\u00c1N",codigo:"3.1.1",nombre:"Estudio t\u00e9cnico de la cadena de valor de la fibra vegetal del junco",modalidad:"I + D + i",tipo:"1. Estudio t\u00e9cnico"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.3.3",nombre:"Asistencia t\u00e9cnica en desarrollo de productos en crochet",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.3.4",nombre:"Asistencia t\u00e9cnica en mejora de procesos productivos de cer\u00e1mica",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.5.1",nombre:"Asistencia t\u00e9cnica para Desarrollo de experiencias tur\u00edsticas artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.3.2",nombre:"Asistencia t\u00e9cnica para el desarrollo de souvenirs para la ruta del Papa",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.3.5",nombre:"Asistencias t\u00e9cnicas en mejora de procesos productivos en fibras vegetales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.3.1",nombre:"Asistencias t\u00e9cnicas y seguimiento para desarrollo de productos para promoci\u00f3n",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.1.2",nombre:"Dise\u00f1o de productos corporativos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.5.2",nombre:"Dise\u00f1o e implementaci\u00f3n de experiencias tur\u00edsticas en potenciales talleres artesanales de la regi\u00f3n Lambayeque",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"6. Desarrollo de servicios"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.1.1",nombre:"Dise\u00f1o y desarrollo de Colecci\u00f3n de prendas de vestir y accesorios en l\u00edneas priorizadas.",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.2.1",nombre:"Laboratorios de Cocreaci\u00f3n y validaci\u00f3n de productos artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"1. Laboratorio de cocreaci\u00f3n (Living Lab)"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.4.1",nombre:"Pasan\u00eda: \"Intercambio de experiencias entre artesanos de Per\u00fa, Brasil y Paraguay\"",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"},
+  {cite:"CITE SIP\u00c1N",codigo:"1.6.1",nombre:"Programa de incubaci\u00f3n de emprendimientos artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"10. Aceleraci\u00f3n empresarial"},
+  // CITE UCAYALI
+  {cite:"CITE UCAYALI",codigo:"5.2.1.1",nombre:"Articulaci\u00f3n para la revalorizaci\u00f3n de la artesan\u00eda en instituciones educativas",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UCAYALI",codigo:"5.3.1.1",nombre:"Coordinaci\u00f3n interinstitucional en promoci\u00f3n del turismo y la artesan\u00eda para la gesti\u00f3n del CITE Ucayali",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UCAYALI",codigo:"5.1.3.1",nombre:"Dise\u00f1o y elaboraci\u00f3n de Cat\u00e1logo de productos desarrollados por el CITE",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UCAYALI",codigo:"5.1.1.3",nombre:"Ferias locales (Organizador)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UCAYALI",codigo:"5.1.1.1",nombre:"Ferias nacionales (Participaci\u00f3n)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UCAYALI",codigo:"5.1.1.2",nombre:"Ferias regionales (Organizador)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UCAYALI",codigo:"5.1.2.1",nombre:"Servicio para la organizaci\u00f3n, seguimiento y difusi\u00f3n de actividades de articulaci\u00f3n comercial de los beneficiarios del CITE Artesan\u00eda Ucayali.",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UCAYALI",codigo:"2.1.1.1",nombre:"Capacitaci\u00f3n en Dise\u00f1o e Iconograf\u00eda de los Pueblos Shipibo-Konibo, Ash\u00e1ninka, Isconawa y Yine",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.3.1.1",nombre:"Curso de capacitaci\u00f3n en an\u00e1lisis de tendencias internacionales y paletas de color el desarrollo de productos artesanales",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.5.1.1",nombre:"Curso de capacitaci\u00f3n en gesti\u00f3n de merma y valorizaci\u00f3n de materiales en la elaboraci\u00f3n de productos artesanales",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.2.1.1",nombre:"Curso de capacitaci\u00f3n en Gesti\u00f3n Empresarial",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.3.1.2",nombre:"Curso de capacitaci\u00f3n en identificaci\u00f3n de nichos de mercado para productos artesanales",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.4.1.1",nombre:"Curso de capacitaci\u00f3n en uso de herramientas digitales para la gesti\u00f3n de productos y negocios artesanales",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UCAYALI",codigo:"2.7.1.1",nombre:"Gesti\u00f3n de perfiles en est\u00e1ndares de competencias laborales",modalidad:"Capacitaci\u00f3n",tipo:"5. Formaci\u00f3n especializada"},
+  {cite:"CITE UCAYALI",codigo:"2.6.1.2",nombre:"Taller en la elaboraci\u00f3n y uso de fichas t\u00e9cnicas para productos artesanales",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE UCAYALI",codigo:"2.6.1.1",nombre:"Taller en la mejora de procesos con 5S y Normas T\u00e9cnicas Peruanas (NTP)",modalidad:"Capacitaci\u00f3n",tipo:"2. Talleres"},
+  {cite:"CITE UCAYALI",codigo:"4.1.2.1",nombre:"Difusi\u00f3n y acompa\u00f1amiento de artesanos en Concursos de reconocimiento, innovaci\u00f3n y emprendimiento",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"2. Campa\u00f1as informativas"},
+  {cite:"CITE UCAYALI",codigo:"4.3.1.1",nombre:"Difusi\u00f3n, promoci\u00f3n y posicionamiento de las rutas tur\u00edsticas artesanales",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"6. Posicionamiento institucional y de marca"},
+  {cite:"CITE UCAYALI",codigo:"4.2.1.1",nombre:"Organizaci\u00f3n de evento de innovaci\u00f3n en artesan\u00eda",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE UCAYALI",codigo:"4.1.1.1",nombre:"Servicio de recopilaci\u00f3n, sistematizaci\u00f3n, seguimiento y difusi\u00f3n de las actividades programadas del Plan Anual de Actividades",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE UCAYALI",codigo:"3.1.1.1",nombre:"Investigaci\u00f3n de tintes naturales a partir de especies maderables y no maderables",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE UCAYALI",codigo:"1.3.1.1",nombre:"Asistencia t\u00e9cnica especializada para el perfeccionamiento de acabados en bordados de la l\u00ednea textil",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UCAYALI",codigo:"1.3.1.2",nombre:"Asistencia t\u00e9cnica para la mejora y estandarizaci\u00f3n de procesos productivos en la elaboraci\u00f3n de textiles artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UCAYALI",codigo:"1.1.1.3",nombre:"Cocreaci\u00f3n y dise\u00f1o de productos artesanales innovadores",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE UCAYALI",codigo:"1.1.1.1",nombre:"Dise\u00f1o y desarrollo de colecci\u00f3n de prendas de vestir y accesorios",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE UCAYALI",codigo:"1.1.1.2",nombre:"Dise\u00f1o y mejora de la presentaci\u00f3n de productos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE UCAYALI",codigo:"1.2.1.1",nombre:"Experiencia pr\u00e1ctica de pasan\u00eda en procesos productivos",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"},
+  // CITE UTCUMBAMBA
+  {cite:"CITE UTCUMBAMBA",codigo:"5.7.1.1",nombre:"Acompa\u00f1amiento para la creaci\u00f3n de marca denominaci\u00f3n de origen y registro de marcas colectivas",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.1",nombre:"Desarrollo de una rueda de negocios nacional",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.2.3",nombre:"Desarrollo y manejo de sitios Web Ecommerce",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.2.1.1",nombre:"Feria Internacional (participaci\u00f3n en feria)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.2",nombre:"Feria Nacional de Artesan\u00eda \"De Nuestros Manos\"",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.3",nombre:"Feria Nacional de Artesan\u00eda \"Ruraq Maki\"",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.4",nombre:"Festival de Innovaci\u00f3n de CITEs de Artesan\u00eda y Turismo \"Exhibe Per\u00fa\"",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.2.2",nombre:"Gesti\u00f3n comercial de los productos y servicios del Cite.",modalidad:"Articulaci\u00f3n",tipo:"4. Articulaci\u00f3n networking y negociaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.4.1.1",nombre:"Participaci\u00f3n en la Reuni\u00f3n Anual de Directores Ejecutivos - RADE",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.2.1",nombre:"Promoci\u00f3n de artesan\u00edas a trav\u00e9s de punto de venta f\u00edsica (Amazonas, Cusco, Lima, Aeropuertos. Etc.).",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.6.1.1",nombre:"Promoci\u00f3n de la inversi\u00f3n privada",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.7.1.2",nombre:"Formulaci\u00f3n de planes negocio para la obtenci\u00f3n de fuentes de financiamiento",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.3.1.1",nombre:"Gesti\u00f3n para la suscripci\u00f3n de convenio con instituci\u00f3n p\u00fablica y/o Privada.",modalidad:"Articulaci\u00f3n",tipo:"1. Articulaci\u00f3n institucional y gobernanza"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.6",nombre:"Participaci\u00f3n a Casacor Per\u00fa",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"5.1.1.5",nombre:"Participaci\u00f3n de otras ferias locales y nacionales. (Expoinnovacion artesanal)",modalidad:"Articulaci\u00f3n",tipo:"3. Articulaci\u00f3n comercial y de acceso a mercados"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.3.1.2",nombre:"Capacitaci\u00f3n en manejo de redes sociales para la comercializaci\u00f3n",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.3.1.5",nombre:"Capacitaci\u00f3n en mercado, tendencias y comercializaci\u00f3n avanzada",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.2.1.3",nombre:"Capacitaci\u00f3n en nuevas t\u00e9cnicas de producci\u00f3n de artesan\u00eda en madera",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.2.1.2",nombre:"Capacitaci\u00f3n en nuevas t\u00e9cnicas de producci\u00f3n en bisuter\u00eda",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.3.1.3",nombre:"Capacitaci\u00f3n en sensibilizaci\u00f3n tur\u00edstica",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.2.1.5",nombre:"Capacitaci\u00f3n en gesti\u00f3n empresarial",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.2.1.4",nombre:"Capacitaci\u00f3n en t\u00e9cnicas en acabados y control de calidad de prendas y accesorios de vestir",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.3.1.4",nombre:"Capacitaci\u00f3n en tecnologias aplicadas (manejo de 3D impresi\u00f3n y scaneo)",modalidad:"Capacitaci\u00f3n",tipo:"3. Cursos"},
+  {cite:"CITE UTCUMBAMBA",codigo:"2.2.1.1",nombre:"Programa de evaluaci\u00f3n de artesanos para la certificaci\u00f3n de competencias laborales en los perfiles ocupacionales",modalidad:"Capacitaci\u00f3n",tipo:"4. Programas de capacitaci\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.3.1.1",nombre:"Acompa\u00f1amiento a artesanos para postulaci\u00f3n y presentaci\u00f3n de proyectos en fondos concursables.",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.3.2.2",nombre:"Desarrollo y manejo de redes sociales",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"6. Posicionamiento institucional y de marca"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.2.1.1",nombre:"Implementaci\u00f3n y actualizaci\u00f3n de base de datos de informaci\u00f3n relevante de las UEA para su intervenci\u00f3n",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"1. Generaci\u00f3n de informaci\u00f3n estrat\u00e9gica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.3.2.3",nombre:"Realizaci\u00f3n y difusi\u00f3n de material promocional f\u00edsico y virtual (cat\u00e1logos, banners y otros).",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"6. Posicionamiento institucional y de marca"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.1.1.1",nombre:"Desarrollo de concurso de proyectos tecnologicos",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"3. Espacios de difusi\u00f3n t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"4.3.2.1",nombre:"Seminario de Innovaci\u00f3n aplicado a actividades artesanales",modalidad:"Difusi\u00f3n de Informaci\u00f3n",tipo:"4. Exhibici\u00f3n/Exposici\u00f3n"},
+  {cite:"CITE UTCUMBAMBA",codigo:"3.3.1.2",nombre:"Servicio de Investigaci\u00f3n en desarrollo de herramientas y equipos tecnol\u00f3gicos para la estandarizaci\u00f3n del proceso productivo artesanal",modalidad:"I + D + i",tipo:"2. Investigaciones"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.6.1.2",nombre:"Asistencia t\u00e9cnica en desarrollo de productos artesanales en CNC y bordado computarizado",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.3.1.1",nombre:"Asistencia t\u00e9cnica en manejo de m\u00e1quinas de proceso de la l\u00ednea textil",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.6.1.1",nombre:"Desarrollo de propuesta de Implementaci\u00f3n de un laboratorio piloto de cocreaci\u00f3n Living lab Tur\u00edstico artesanal",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"1. Laboratorio de cocreaci\u00f3n (Living Lab)"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.3.1.6",nombre:"Asistencia tecnica para el adecuado te\u00f1ido de tintes naturales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.2.1.1",nombre:"Dise\u00f1o y desarrollo de productos en las diferentes l\u00edneas artesanales",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"5. Desarrollo de productos"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.5.1.1",nombre:"Implementaci\u00f3n de programas de calidad (Buenas Pr\u00e1cticas de Manufacturas - BPM, 5S y otros)",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"4. Asistencia t\u00e9cnica"},
+  {cite:"CITE UTCUMBAMBA",codigo:"1.4.1.1",nombre:"Pasan\u00edas para artesanos en procesos productivos y comercializaci\u00f3n / Intercambio de experiencias",modalidad:"Transferencia Tecnol\u00f3gica",tipo:"11. Pasan\u00eda/intercambio"}
+];
+
+</script>
+<script>
+const ubigeoData = {"AMAZONAS": {"CHACHAPOYAS": ["CHACHAPOYAS", "ASUNCION", "BALSAS", "CHETO", "CHILIQUIN", "CHUQUIBAMBA", "GRANADA", "HUANCAS", "LA JALCA", "LEIMEBAMBA", "LEVANTO", "MAGDALENA", "MARISCAL CASTILLA", "MOLINOPAMPA", "MONTEVIDEO", "OLLEROS", "QUINJALCA", "SAN FRANCISCO DE DAGUAS", "SAN ISIDRO DE MAINO", "SOLOCO", "SONCHE"], "BAGUA": ["BAGUA", "ARAMANGO", "COPALLIN", "EL PARCO", "IMAZA", "LA PECA"], "BONGARA": ["JUMBILLA", "CHISQUILLA", "CHURUJA", "COROSHA", "CUISPES", "FLORIDA", "JAZAN", "RECTA", "SAN CARLOS", "SHIPASBAMBA", "VALERA", "YAMBRASBAMBA"], "CONDORCANQUI": ["NIEVA", "EL CENEPA", "RIO SANTIAGO"], "LUYA": ["LAMUD", "CAMPORREDONDO", "COCABAMBA", "COLCAMAR", "CONILA", "INGUILPATA", "LONGUITA", "LONYA CHICO", "LUYA", "LUYA VIEJO", "MARIA", "OCALLI", "OCUMAL", "PISUQUIA", "PROVIDENCIA", "SAN CRISTOBAL", "SAN FRANCISCO DEL YESO", "SAN JERONIMO", "SAN JUAN DE LOPECANCHA", "SANTA CATALINA", "SANTO TOMAS", "TINGO", "TRITA"], "RODRIGUEZ DE MENDOZA": ["SAN NICOLAS", "CHIRIMOTO", "COCHAMAL", "HUAMBO", "LIMABAMBA", "LONGAR", "MARISCAL BENAVIDES", "MILPUC", "OMIA", "SANTA ROSA", "TOTORA", "VISTA ALEGRE"], "UTCUBAMBA": ["BAGUA GRANDE", "CAJARURO", "CUMBA", "EL MILAGRO", "JAMALCA", "LONYA GRANDE", "YAMON"]}, "ANCASH": {"HUARAZ": ["HUARAZ", "COCHABAMBA", "COLCABAMBA", "HUANCHAY", "INDEPENDENCIA", "JANGAS", "LA LIBERTAD", "OLLEROS", "PAMPAS", "PARIACOTO", "PIRA", "TARICA"], "AIJA": ["AIJA", "CORIS", "HUACLLAN", "LA MERCED", "SUCCHA"], "ANTONIO RAYMONDI": ["LLAMELLIN", "ACZO", "CHACCHO", "CHINGAS", "MIRGAS", "SAN JUAN DE RONTOY"], "ASUNCION": ["CHACAS", "ACOCHACA"], "BOLOGNESI": ["CHIQUIAN", "ABELARDO PARDO LEZAMETA", "ANTONIO RAYMONDI", "AQUIA", "CAJACAY", "CANIS", "COLQUIOC", "HUALLANCA", "HUASTA", "HUAYLLACAYAN", "LA PRIMAVERA", "MANGAS", "PACLLON", "SAN MIGUEL DE CORPANQUI", "TICLLOS"], "CARHUAZ": ["CARHUAZ", "ACOPAMPA", "AMASHCA", "ANTA", "ATAQUERO", "MARCARA", "PARIAHUANCA", "SAN MIGUEL DE ACO", "SHILLA", "TINCO", "YUNGAR"], "CASMA": ["CASMA", "BUENA VISTA ALTA", "COMANDANTE NOEL", "YAUTAN"], "CORONGO": ["CORONGO", "ACO", "BAMBAS", "CUSCA", "LA PAMPA", "YANAC", "YUPAN"], "HUARI": ["HUARI", "ANRA", "CAJAY", "CHAVIN DE HUANTAR", "HUACACHI", "HUACCHIS", "HUACHIS", "HUANTAR", "MASIN", "PAUCAS", "PONTO", "RAHUAPAMPA", "RAPAYAN", "SAN MARCOS", "SAN PEDRO DE CHANA", "UCO"], "HUARMEY": ["HUARMEY", "COCHAPETI", "CULEBRAS", "HUAYAN", "MALVAS"], "HUAYLAS": ["CARAZ", "HUALLANCA", "HUATA", "HUAYLAS", "MATO", "PAMPAROMAS", "PUEBLO LIBRE", "SANTA CRUZ", "SANTO TORIBIO", "YURACMARCA"], "MARISCAL LUZURIAGA": ["PISCOBAMBA", "CASCA", "ELEAZAR GUZMAN BARRON", "FIDEL OLIVAS ESCUDERO", "LLAMA", "LLUMPA", "LUCMA", "MUSGA"], "OCROS": ["OCROS", "ACAS", "CAJAMARQUILLA", "CARHUAPAMPA", "COCHAS", "CONGAS", "LLIPA", "SAN CRISTOBAL DE RAJAN", "SAN PEDRO", "SANTIAGO DE CHILCAS"], "PALLASCA": ["CABANA", "BOLOGNESI", "CONCHUCOS", "HUACASCHUQUE", "HUANDOVAL", "LACABAMBA", "LLAPO", "PALLASCA", "PAMPAS", "SANTA ROSA", "TAUCA"], "POMABAMBA": ["POMABAMBA", "HUAYLLAN", "PAROBAMBA", "QUINUABAMBA"], "RECUAY": ["RECUAY", "CATAC", "COTAPARACO", "HUAYLLAPAMPA", "LLACLLIN", "MARCA", "PAMPAS CHICO", "PARARIN", "TAPACOCHA", "TICAPAMPA"], "SANTA": ["CHIMBOTE", "CACERES DEL PERU", "COISHCO", "MACATE", "MORO", "NEPEÑA", "SAMANCO", "SANTA", "NUEVO CHIMBOTE"], "SIHUAS": ["SIHUAS", "ACOBAMBA", "ALFONSO UGARTE", "CASHAPAMPA", "CHINGALPO", "HUAYLLABAMBA", "QUICHES", "RAGASH", "SAN JUAN", "SICSIBAMBA"], "YUNGAY": ["YUNGAY", "CASCAPARA", "MANCOS", "MATACOTO", "QUILLO", "RANRAHIRCA", "SHUPLUY", "YANAMA"], "CARLOS FERMIN FITZCARRALD": ["SAN LUIS", "SAN NICOLAS", "YAUYA"]}, "APURIMAC": {"ABANCAY": ["ABANCAY", "CHACOCHE", "CIRCA", "CURAHUASI", "HUANIPACA", "LAMBRAMA", "PICHIRHUA", "SAN PEDRO DE CACHORA", "TAMBURCO"], "ANDAHUAYLAS": ["ANDAHUAYLAS", "ANDARAPA", "CHIARA", "HUANCARAMA", "HUANCARAY", "HUAYANA", "KISHUARA", "PACOBAMBA", "PACUCHA", "PAMPACHIRI", "POMACOCHA", "SAN ANTONIO DE CACHI", "SAN JERONIMO", "SAN MIGUEL DE CHACCRAMPA", "SANTA MARIA DE CHICMO", "TALAVERA", "TUMAY HUARACA", "TURPO", "KAQUIABAMBA", "JOSE MARIA ARGUEDAS"], "ANTABAMBA": ["ANTABAMBA", "EL ORO", "HUAQUIRCA", "JUAN ESPINOZA MEDRANO", "OROPESA", "PACHACONAS", "SABAINO"], "AYMARAES": ["CHALHUANCA", "CAPAYA", "CARAYBAMBA", "CHAPIMARCA", "COLCABAMBA", "COTARUSE", "HUAYLLO", "JUSTO APU SAHUARAURA", "LUCRE", "POCOHUANCA", "SAN JUAN DE CHACÑA", "SAÑAYCA", "SORAYA", "TAPAIRIHUA", "TINTAY", "TORAYA", "YANACA"], "COTABAMBAS": ["TAMBOBAMBA", "COTABAMBAS", "COYLLURQUI", "HAQUIRA", "MARA", "CHALLHUAHUACHO"], "CHINCHEROS": ["CHINCHEROS", "ANCO-HUALLO", "COCHARCAS", "HUACCANA", "OCOBAMBA", "ONGOY", "URANMARCA", "RANRACANCHA", "ROCCHACC", "EL PORVENIR", "LOS CHANKAS", "AHUAYRO"], "GRAU": ["CHUQUIBAMBILLA", "CURPAHUASI", "GAMARRA", "HUAYLLATI", "MAMARA", "MICAELA BASTIDAS", "PATAYPAMPA", "PROGRESO", "SAN ANTONIO", "SANTA ROSA", "TURPAY", "VILCABAMBA", "VIRUNDO", "CURASCO"]}, "AREQUIPA": {"AREQUIPA": ["AREQUIPA", "ALTO SELVA ALEGRE", "CAYMA", "CERRO COLORADO", "CHARACATO", "CHIGUATA", "JACOBO HUNTER", "LA JOYA", "MARIANO MELGAR", "MIRAFLORES", "MOLLEBAYA", "PAUCARPATA", "POCSI", "POLOBAYA", "QUEQUEÑA", "SABANDIA", "SACHACA", "SAN JUAN DE SIGUAS", "SAN JUAN DE TARUCANI", "SANTA ISABEL DE SIGUAS", "SANTA RITA DE SIGUAS", "SOCABAYA", "TIABAYA", "UCHUMAYO", "VITOR", "YANAHUARA", "YARABAMBA", "YURA", "JOSE LUIS BUSTAMANTE Y RIVERO"], "CAMANA": ["CAMANA", "JOSE MARIA QUIMPER", "MARIANO NICOLAS VALCARCEL", "MARISCAL CACERES", "NICOLAS DE PIEROLA", "OCOÑA", "QUILCA", "SAMUEL PASTOR"], "CARAVELI": ["CARAVELI", "ACARI", "ATICO", "ATIQUIPA", "BELLA UNION", "CAHUACHO", "CHALA", "CHAPARRA", "HUANUHUANU", "JAQUI", "LOMAS", "QUICACHA", "YAUCA"], "CASTILLA": ["APLAO", "ANDAGUA", "AYO", "CHACHAS", "CHILCAYMARCA", "CHOCO", "HUANCARQUI", "MACHAGUAY", "ORCOPAMPA", "PAMPACOLCA", "TIPAN", "UÑON", "URACA", "VIRACO"], "CAYLLOMA": ["CHIVAY", "ACHOMA", "CABANACONDE", "CALLALLI", "CAYLLOMA", "COPORAQUE", "HUAMBO", "HUANCA", "ICHUPAMPA", "LARI", "LLUTA", "MACA", "MADRIGAL", "SAN ANTONIO DE CHUCA", "SIBAYO", "TAPAY", "TISCO", "TUTI", "YANQUE", "MAJES"], "CONDESUYOS": ["CHUQUIBAMBA", "ANDARAY", "CAYARANI", "CHICHAS", "IRAY", "RIO GRANDE", "SALAMANCA", "YANAQUIHUA"], "ISLAY": ["MOLLENDO", "COCACHACRA", "DEAN VALDIVIA", "ISLAY", "MEJIA", "PUNTA DE BOMBON"], "LA UNION": ["COTAHUASI", "ALCA", "CHARCANA", "HUAYNACOTAS", "PAMPAMARCA", "PUYCA", "QUECHUALLA", "SAYLA", "TAURIA", "TOMEPAMPA", "TORO"]}, "AYACUCHO": {"HUAMANGA": ["AYACUCHO", "ACOCRO", "ACOS VINCHOS", "CARMEN ALTO", "CHIARA", "OCROS", "PACAYCASA", "QUINUA", "SAN JOSE DE TICLLAS", "SAN JUAN BAUTISTA", "SANTIAGO DE PISCHA", "SOCOS", "TAMBILLO", "VINCHOS", "JESUS NAZARENO", "ANDRES AVELINO CACERES DORREGARAY"], "CANGALLO": ["CANGALLO", "CHUSCHI", "LOS MOROCHUCOS", "MARIA PARADO DE BELLIDO", "PARAS", "TOTOS"], "HUANCA SANCOS": ["SANCOS", "CARAPO", "SACSAMARCA", "SANTIAGO DE LUCANAMARCA"], "HUANTA": ["HUANTA", "AYAHUANCO", "HUAMANGUILLA", "IGUAIN", "LURICOCHA", "SANTILLANA", "SIVIA", "LLOCHEGUA", "CANAYRE", "UCHURACCAY", "PUCACOLPA", "CHACA"], "LA MAR": ["SAN MIGUEL", "ANCO", "AYNA", "CHILCAS", "CHUNGUI", "LUIS CARRANZA", "SANTA ROSA", "TAMBO", "SAMUGARI", "ANCHIHUAY", "ORONCCOY"], "LUCANAS": ["PUQUIO", "AUCARA", "CABANA", "CARMEN SALCEDO", "CHAVIÑA", "CHIPAO", "HUAC-HUAS", "LARAMATE", "LEONCIO PRADO", "LLAUTA", "LUCANAS", "OCAÑA", "OTOCA", "SAISA", "SAN CRISTOBAL", "SAN JUAN", "SAN PEDRO", "SAN PEDRO DE PALCO", "SANCOS", "SANTA ANA DE HUAYCAHUACHO", "SANTA LUCIA"], "PARINACOCHAS": ["CORACORA", "CHUMPI", "CORONEL CASTAÑEDA", "PACAPAUSA", "PULLO", "PUYUSCA", "SAN FRANCISCO DE RAVACAYCO", "UPAHUACHO"], "PAUCAR DEL SARA SARA": ["PAUSA", "COLTA", "CORCULLA", "LAMPA", "MARCABAMBA", "OYOLO", "PARARCA", "SAN JAVIER DE ALPABAMBA", "SAN JOSE DE USHUA", "SARA SARA"], "SUCRE": ["QUEROBAMBA", "BELEN", "CHALCOS", "CHILCAYOC", "HUACAÑA", "MORCOLLA", "PAICO", "SAN PEDRO DE LARCAY", "SAN SALVADOR DE QUIJE", "SANTIAGO DE PAUCARAY", "SORAS"], "VICTOR FAJARDO": ["HUANCAPI", "ALCAMENCA", "APONGO", "ASQUIPATA", "CANARIA", "CAYARA", "COLCA", "HUAMANQUIQUIA", "HUANCARAYLLA", "HUAYA", "SARHUA", "VILCANCHOS"], "VILCAS HUAMAN": ["VILCAS HUAMAN", "ACCOMARCA", "CARHUANCA", "CONCEPCION", "HUAMBALPA", "INDEPENDENCIA", "SAURAMA", "VISCHONGO"]}, "CAJAMARCA": {"CAJAMARCA": ["CAJAMARCA", "ASUNCION", "CHETILLA", "COSPAN", "ENCAÑADA", "JESUS", "LLACANORA", "LOS BAÑOS DEL INCA", "MAGDALENA", "MATARA", "NAMORA", "SAN JUAN"], "CAJABAMBA": ["CAJABAMBA", "CACHACHI", "CONDEBAMBA", "SITACOCHA"], "CELENDIN": ["CELENDIN", "CHUMUCH", "CORTEGANA", "HUASMIN", "JORGE CHAVEZ", "JOSE GALVEZ", "MIGUEL IGLESIAS", "OXAMARCA", "SOROCHUCO", "SUCRE", "UTCO", "LA LIBERTAD DE PALLAN"], "CHOTA": ["CHOTA", "ANGUIA", "CHADIN", "CHIGUIRIP", "CHIMBAN", "CHOROPAMPA", "COCHABAMBA", "CONCHAN", "HUAMBOS", "LAJAS", "LLAMA", "MIRACOSTA", "PACCHA", "PION", "QUEROCOTO", "SAN JUAN DE LICUPIS", "TACABAMBA", "TOCMOCHE", "CHALAMARCA"], "CONTUMAZA": ["CONTUMAZA", "CHILETE", "CUPISNIQUE", "GUZMANGO", "SAN BENITO", "SANTA CRUZ DE TOLEDO", "TANTARICA", "YONAN"], "CUTERVO": ["CUTERVO", "CALLAYUC", "CHOROS", "CUJILLO", "LA RAMADA", "PIMPINGOS", "QUEROCOTILLO", "SAN ANDRES DE CUTERVO", "SAN JUAN DE CUTERVO", "SAN LUIS DE LUCMA", "SANTA CRUZ", "SANTO DOMINGO DE LA CAPILLA", "SANTO TOMAS", "SOCOTA", "TORIBIO CASANOVA"], "HUALGAYOC": ["BAMBAMARCA", "CHUGUR", "HUALGAYOC"], "JAEN": ["JAEN", "BELLAVISTA", "CHONTALI", "COLASAY", "HUABAL", "LAS PIRIAS", "POMAHUACA", "PUCARA", "SALLIQUE", "SAN FELIPE", "SAN JOSE DEL ALTO", "SANTA ROSA"], "SAN IGNACIO": ["SAN IGNACIO", "CHIRINOS", "HUARANGO", "LA COIPA", "NAMBALLE", "SAN JOSE DE LOURDES", "TABACONAS"], "SAN MARCOS": ["PEDRO GALVEZ", "CHANCAY", "EDUARDO VILLANUEVA", "GREGORIO PITA", "ICHOCAN", "JOSE MANUEL QUIROZ", "JOSE SABOGAL"], "SAN MIGUEL": ["SAN MIGUEL", "BOLIVAR", "CALQUIS", "CATILLUC", "EL PRADO", "LA FLORIDA", "LLAPA", "NANCHOC", "NIEPOS", "SAN GREGORIO", "SAN SILVESTRE DE COCHAN", "TONGOD", "UNION AGUA BLANCA"], "SAN PABLO": ["SAN PABLO", "SAN BERNARDINO", "SAN LUIS", "TUMBADEN"], "SANTA CRUZ": ["SANTA CRUZ", "ANDABAMBA", "CATACHE", "CHANCAYBAÑOS", "LA ESPERANZA", "NINABAMBA", "PULAN", "SAUCEPAMPA", "SEXI", "UTICYACU", "YAUYUCAN"]}, "CALLAO": {"CALLAO": ["CALLAO", "BELLAVISTA", "CARMEN DE LA LEGUA REYNOSO", "LA PERLA", "LA PUNTA", "VENTANILLA", "MI PERU"]}, "CUSCO": {"CUSCO": ["CUSCO", "CCORCA", "POROY", "SAN JERONIMO", "SAN SEBASTIAN", "SANTIAGO", "SAYLLA", "WANCHAQ"], "ACOMAYO": ["ACOMAYO", "ACOPIA", "ACOS", "MOSOC LLACTA", "POMACANCHI", "RONDOCAN", "SANGARARA"], "ANTA": ["ANTA", "ANCAHUASI", "CACHIMAYO", "CHINCHAYPUJIO", "HUAROCONDO", "LIMATAMBO", "MOLLEPATA", "PUCYURA", "ZURITE"], "CALCA": ["CALCA", "COYA", "LAMAY", "LARES", "PISAC", "SAN SALVADOR", "TARAY", "YANATILE"], "CANAS": ["YANAOCA", "CHECCA", "KUNTURKANKI", "LANGUI", "LAYO", "PAMPAMARCA", "QUEHUE", "TUPAC AMARU"], "CANCHIS": ["SICUANI", "CHECACUPE", "COMBAPATA", "MARANGANI", "PITUMARCA", "SAN PABLO", "SAN PEDRO", "TINTA"], "CHUMBIVILCAS": ["SANTO TOMAS", "CAPACMARCA", "CHAMACA", "COLQUEMARCA", "LIVITACA", "LLUSCO", "QUIÑOTA", "VELILLE"], "ESPINAR": ["ESPINAR", "CONDOROMA", "COPORAQUE", "OCORURO", "PALLPATA", "PICHIGUA", "SUYCKUTAMBO", "ALTO PICHIGUA"], "LA CONVENCION": ["SANTA ANA", "ECHARATE", "HUAYOPATA", "MARANURA", "OCOBAMBA", "QUELLOUNO", "KIMBIRI", "SANTA TERESA", "VILCABAMBA", "PICHARI", "INKAWASI", "VILLA VIRGEN", "VILLA KINTIARINA", "MEGANTONI", "UNION ASHANINKA"], "PARURO": ["PARURO", "ACCHA", "CCAPI", "COLCHA", "HUANOQUITE", "OMACHA", "PACCARITAMBO", "PILLPINTO", "YAURISQUE"], "PAUCARTAMBO": ["PAUCARTAMBO", "CAICAY", "CHALLABAMBA", "COLQUEPATA", "HUANCARANI", "KOSÑIPATA"], "QUISPICANCHI": ["URCOS", "ANDAHUAYLILLAS", "CAMANTI", "CCARHUAYO", "CCATCA", "CUSIPATA", "HUARO", "LUCRE", "MARCAPATA", "OCONGATE", "OROPESA", "QUIQUIJANA"], "URUBAMBA": ["URUBAMBA", "CHINCHERO", "HUAYLLABAMBA", "MACHUPICCHU", "MARAS", "OLLANTAYTAMBO", "YUCAY"]}, "HUANCAVELICA": {"HUANCAVELICA": ["HUANCAVELICA", "ACOBAMBILLA", "ACORIA", "CONAYCA", "CUENCA", "HUACHOCOLPA", "HUAYLLAHUARA", "IZCUCHACA", "LARIA", "MANTA", "MARISCAL CACERES", "MOYA", "NUEVO OCCORO", "PALCA", "PILCHACA", "VILCA", "YAULI", "ASCENSION", "HUANDO"], "ACOBAMBA": ["ACOBAMBA", "ANDABAMBA", "ANTA", "CAJA", "MARCAS", "PAUCARA", "POMACOCHA", "ROSARIO"], "ANGARAES": ["LIRCAY", "ANCHONGA", "CALLANMARCA", "CCOCHACCASA", "CHINCHO", "CONGALLA", "HUANCA-HUANCA", "HUAYLLAY GRANDE", "JULCAMARCA", "SAN ANTONIO DE ANTAPARCO", "SANTO TOMAS DE PATA", "SECCLLA"], "CASTROVIRREYNA": ["CASTROVIRREYNA", "ARMA", "AURAHUA", "CAPILLAS", "CHUPAMARCA", "COCAS", "HUACHOS", "HUAMATAMBO", "MOLLEPAMPA", "SAN JUAN", "SANTA ANA", "TANTARA", "TICRAPO"], "CHURCAMPA": ["CHURCAMPA", "ANCO", "CHINCHIHUASI", "EL CARMEN", "LA MERCED", "LOCROJA", "PAUCARBAMBA", "SAN MIGUEL DE MAYOCC", "SAN PEDRO DE CORIS", "PACHAMARCA", "COSME"], "HUAYTARA": ["HUAYTARA", "AYAVI", "CORDOVA", "HUAYACUNDO ARMA", "LARAMARCA", "OCOYO", "PILPICHACA", "QUERCO", "QUITO-ARMA", "SAN ANTONIO DE CUSICANCHA", "SAN FRANCISCO DE SANGAYAICO", "SAN ISIDRO", "SANTIAGO DE CHOCORVOS", "SANTIAGO DE QUIRAHUARA", "SANTO DOMINGO DE CAPILLAS", "TAMBO"], "TAYACAJA": ["PAMPAS", "ACOSTAMBO", "ACRAQUIA", "AHUAYCHA", "COLCABAMBA", "DANIEL HERNANDEZ", "HUACHOCOLPA", "HUARIBAMBA", "ÑAHUIMPUQUIO", "PAZOS", "QUISHUAR", "SALCABAMBA", "SALCAHUASI", "SAN MARCOS DE ROCCHAC", "SURCUBAMBA", "TINTAY PUNCU", "QUICHUAS", "ANDAYMARCA", "ROBLE", "PICHOS", "SANTIAGO DE TUcUMA"]}, "HUANUCO": {"HUANUCO": ["HUANUCO", "AMARILIS", "CHINCHAO", "CHURUBAMBA", "MARGOS", "QUISQUI", "SAN FRANCISCO DE CAYRAN", "SAN PEDRO DE CHAULAN", "SANTA MARIA DEL VALLE", "YARUMAYO", "PILLCO MARCA", "YACUS", "SAN PABLO DE PILLAO"], "AMBO": ["AMBO", "CAYNA", "COLPAS", "CONCHAMARCA", "HUACAR", "SAN FRANCISCO", "SAN RAFAEL", "TOMAY KICHWA"], "DOS DE MAYO": ["LA UNION", "CHUQUIS", "MARIAS", "PACHAS", "QUIVILLA", "RIPAN", "SHUNQUI", "SILLAPATA", "YANAS"], "HUACAYBAMBA": ["HUACAYBAMBA", "CANCHABAMBA", "COCHABAMBA", "PINRA"], "HUAMALIES": ["LLATA", "ARANCAY", "CHAVIN DE PARIARCA", "JACAS GRANDE", "JIRCAN", "MIRAFLORES", "MONZON", "PUNCHAO", "PUÑOS", "SINGA", "TANTAMAYO"], "LEONCIO PRADO": ["RUPA-RUPA", "DANIEL ALOMIAS ROBLES", "HERMILIO VALDIZAN", "JOSE CRESPO Y CASTILLO", "LUYANDO", "MARIANO DAMASO BERAUN", "PUCAYACU", "CASTILLO GRANDE", "PUEBLO NUEVO", "SANTO DOMINGO DE ANDA"], "MARAÑON": ["HUACRACHUCO", "CHOLON", "SAN BUENAVENTURA", "LA MORADA", "SANTA ROSA DE ALTO YANAJANCA"], "PACHITEA": ["PANAO", "CHAGLLA", "MOLINO", "UMARI"], "PUERTO INCA": ["PUERTO INCA", "CODO DEL POZUZO", "HONORIA", "TOURNAVISTA", "YUYAPICHIS"], "LAURICOCHA": ["JESUS", "BAÑOS", "JIVIA", "QUEROPALCA", "RONDOS", "SAN FRANCISCO DE ASIS", "SAN MIGUEL DE CAURI"], "YAROWILCA": ["CHAVINILLO", "CAHUAC", "CHACABAMBA", "APARICIO POMARES", "JACAS CHICO", "OBAS", "PAMPAMARCA", "CHORAS"]}, "ICA": {"ICA": ["ICA", "LA TINGUIÑA", "LOS AQUIJES", "OCUCAJE", "PACHACUTEC", "PARCONA", "PUEBLO NUEVO", "SALAS", "SAN JOSE DE LOS MOLINOS", "SAN JUAN BAUTISTA", "SANTIAGO", "SUBTANJALLA", "TATE", "YAUCA DEL ROSARIO"], "CHINCHA": ["CHINCHA ALTA", "ALTO LARAN", "CHAVIN", "CHINCHA BAJA", "EL CARMEN", "GROCIO PRADO", "PUEBLO NUEVO", "SAN JUAN DE YANAC", "SAN PEDRO DE HUACARPANA", "SUNAMPE", "TAMBO DE MORA"], "PALPA": ["PALPA", "LLIPATA", "RIO GRANDE", "SANTA CRUZ", "TIBILLO"], "PISCO": ["PISCO", "HUANCANO", "HUMAY", "INDEPENDENCIA", "PARACAS", "SAN ANDRES", "SAN CLEMENTE", "TUPAC AMARU INCA"], "NASCA": ["NASCA", "CHANGUILLO", "EL INGENIO", "MARCONA", "VISTA ALEGRE"]}, "JUNIN": {"HUANCAYO": ["HUANCAYO", "CARHUACALLANGA", "CHACAPAMPA", "CHICCHE", "CHILCA", "CHONGOS ALTO", "CHUPURO", "COLCA", "CULLHUAS", "EL TAMBO", "HUACRAPUQUIO", "HUALHUAS", "HUANCAN", "HUASICANCHA", "HUAYUCACHI", "INGENIO", "PARIAHUANCA", "PILCOMAYO", "PUCARA", "QUICHUAY", "QUILCAS", "SAN AGUSTIN", "SAN JERONIMO DE TUNAN", "SAÑO", "SAPALLANGA", "SICAYA", "SANTO DOMINGO DE ACOBAMBA", "VIQUES"], "CONCEPCION": ["CONCEPCION", "ACO", "ANDAMARCA", "CHAMBARA", "COCHAS", "COMAS", "HEROINAS TOLEDO", "MANZANARES", "MARISCAL CASTILLA", "MATAHUASI", "MITO", "NUEVE DE JULIO", "ORCOTUNA", "SAN JOSE DE QUERO", "SANTA ROSA DE OCOPA"], "CHANCHAMAYO": ["CHANCHAMAYO", "PERENE", "PICHANAQUI", "SAN LUIS DE SHUARO", "SAN RAMON", "VITOC"], "JAUJA": ["JAUJA", "ACOLLA", "APATA", "ATAURA", "CANCHAYLLO", "CURICACA", "EL MANTARO", "HUAMALI", "HUARIPAMPA", "HUERTAS", "JANJAILLO", "JULCAN", "LEONOR ORDOÑEZ", "LLOCLLAPAMPA", "MARCO", "MASMA", "MASMA CHICCHE", "MOLINOS", "MONOBAMBA", "MUQUI", "MUQUIYAUYO", "PACA", "PACCHA", "PANCAN", "PARCO", "POMACANCHA", "RICRAN", "SAN LORENZO", "SAN PEDRO DE CHUNAN", "SAUSA", "SINCOS", "TUNAN MARCA", "YAULI", "YAUYOS"], "JUNIN": ["JUNIN", "CARHUAMAYO", "ONDORES", "ULCUMAYO"], "SATIPO": ["SATIPO", "COVIRIALI", "LLAYLLA", "MAZAMARI", "PAMPA HERMOSA", "PANGOA", "RIO NEGRO", "RIO TAMBO", "VIZCATAN DEL ENE"], "TARMA": ["TARMA", "ACOBAMBA", "HUARICOLCA", "HUASAHUASI", "LA UNION", "PALCA", "PALCAMAYO", "SAN PEDRO DE CAJAS", "TAPO"], "YAULI": ["LA OROYA", "CHACAPALPA", "HUAY-HUAY", "MARCAPOMACOCHA", "MOROCOCHA", "PACCHA", "SANTA BARBARA DE CARHUACAYAN", "SANTA ROSA DE SACCO", "SUITUCANCHA", "YAULI"], "CHUPACA": ["CHUPACA", "AHUAC", "CHONGOS BAJO", "HUACHAC", "HUAMANCACA CHICO", "SAN JUAN DE ISCOS", "SAN JUAN DE JARPA", "TRES DE DICIEMBRE", "YANACANCHA"]}, "LA LIBERTAD": {"TRUJILLO": ["TRUJILLO", "EL PORVENIR", "FLORENCIA DE MORA", "HUANCHACO", "LA ESPERANZA", "LAREDO", "MOCHE", "POROTO", "SALAVERRY", "SIMBAL", "VICTOR LARCO HERRERA"], "ASCOPE": ["ASCOPE", "CHICAMA", "CHOCOPE", "MAGDALENA DE CAO", "PAIJAN", "RAZURI", "SANTIAGO DE CAO", "CASA GRANDE"], "BOLIVAR": ["BOLIVAR", "BAMBAMARCA", "CONDORMARCA", "LONGOTEA", "UCHUMARCA", "UCUNCHA"], "CHEPEN": ["CHEPEN", "PACANGA", "PUEBLO NUEVO"], "JULCAN": ["JULCAN", "CALAMARCA", "CARABAMBA", "HUASO"], "OTUZCO": ["OTUZCO", "AGALLPAMPA", "CHARAT", "HUARANCHAL", "LA CUESTA", "MACHE", "PARANDAY", "SALPO", "SINSICAP", "USQUIL"], "PACASMAYO": ["SAN PEDRO DE LLOC", "GUADALUPE", "JEQUETEPEQUE", "PACASMAYO", "SAN JOSE"], "PATAZ": ["TAYABAMBA", "BULDIBUYO", "CHILLIA", "HUANCASPATA", "HUAYLILLAS", "HUAYO", "ONGON", "PARCOY", "PATAZ", "PIAS", "SANTIAGO DE CHALLAS", "TAURIJA", "URPAY"], "SANCHEZ CARRION": ["HUAMACHUCO", "CHUGAY", "COCHORCO", "CURGOS", "MARCABAL", "SANAGORAN", "SARIN", "SARTIMBAMBA"], "SANTIAGO DE CHUCO": ["SANTIAGO DE CHUCO", "ANGASMARCA", "CACHICADAN", "MOLLEBAMBA", "MOLLEPATA", "QUIRUVILCA", "SANTA CRUZ DE CHUCA", "SITABAMBA"], "GRAN CHIMU": ["CASCAS", "LUCMA", "COMPIN", "SAYAPULLO", "MARMOT"], "VIRU": ["VIRU", "CHAO", "GUADALUPITO"]}, "LAMBAYEQUE": {"CHICLAYO": ["CHICLAYO", "CHONGOYAPE", "ETEN", "ETEN PUERTO", "JOSE LEONARDO ORTIZ", "LA VICTORIA", "LAGUNAS", "MONSEFU", "NUEVA ARICA", "OYOTUN", "PICSI", "PIMENTEL", "REQUE", "SANTA ROSA", "SAÑA", "CAYALTI", "PATAPO", "POMALCA", "PUCALA", "TUMAN"], "FERREÑAFE": ["FERREÑAFE", "CAÑARIS", "INCAHUASI", "MANUEL ANTONIO MESONES MURO", "PITIPO", "PUEBLO NUEVO"], "LAMBAYEQUE": ["LAMBAYEQUE", "CHOCHOPE", "ILLIMO", "JAYANCA", "MOCHUMI", "MORROPE", "MOTUPE", "OLMOS", "PACORA", "SALAS", "SAN JOSE", "TUCUME"]}, "LIMA": {"LIMA": ["LIMA", "ANCON", "ATE", "BARRANCO", "BREÑA", "CARABAYLLO", "CHACLACAYO", "CHORRILLOS", "CIENEGUILLA", "COMAS", "EL AGUSTINO", "INDEPENDENCIA", "JESUS MARIA", "LA MOLINA", "LA VICTORIA", "LINCE", "LOS OLIVOS", "LURIGANCHO", "LURIN", "MAGDALENA DEL MAR", "PUEBLO LIBRE", "MIRAFLORES", "PACHACAMAC", "PUCUSANA", "PUENTE PIEDRA", "PUNTA HERMOSA", "PUNTA NEGRA", "RIMAC", "SAN BARTOLO", "SAN BORJA", "SAN ISIDRO", "SAN JUAN DE LURIGANCHO", "SAN JUAN DE MIRAFLORES", "SAN LUIS", "SAN MARTIN DE PORRES", "SAN MIGUEL", "SANTA ANITA", "SANTA MARIA DEL MAR", "SANTA ROSA", "SANTIAGO DE SURCO", "SURQUILLO", "VILLA EL SALVADOR", "VILLA MARIA DEL TRIUNFO"], "BARRANCA": ["BARRANCA", "PARAMONGA", "PATIVILCA", "SUPE", "SUPE PUERTO"], "CAJATAMBO": ["CAJATAMBO", "COPA", "GORGOR", "HUANCAPON", "MANAS"], "CANTA": ["CANTA", "ARAHUAY", "HUAMANTANGA", "HUAROS", "LACHAQUI", "SAN BUENAVENTURA", "SANTA ROSA DE QUIVES"], "CAÑETE": ["SAN VICENTE DE CAÑETE", "ASIA", "CALANGO", "CERRO AZUL", "CHILCA", "COAYLLO", "IMPERIAL", "LUNAHUANA", "MALA", "NUEVO IMPERIAL", "PACARAN", "QUILMANA", "SAN ANTONIO", "SAN LUIS", "SANTA CRUZ DE FLORES", "ZUÑIGA"], "HUARAL": ["HUARAL", "ATAVILLOS ALTO", "ATAVILLOS BAJO", "AUCALLAMA", "CHANCAY", "IHUARI", "LAMPIAN", "PACARAOS", "SAN MIGUEL DE ACOS", "SANTA CRUZ DE ANDAMARCA", "SUMBILCA", "VEINTISIETE DE NOVIEMBRE"], "HUAROCHIRI": ["MATUCANA", "ANTIOQUIA", "CALLAHUANCA", "CARAMPOMA", "CHICLA", "CUENCA", "HUACHUPAMPA", "HUANZA", "HUAROCHIRI", "LAHUAYTAMBO", "LANGA", "LARAOS", "MARIATANA", "RICARDO PALMA", "SAN ANDRES DE TUPICOCHA", "SAN ANTONIO", "SAN BARTOLOME", "SAN DAMIAN", "SAN JUAN DE IRIS", "SAN JUAN DE TANTARANCHE", "SAN LORENZO DE QUINTI", "SAN MATEO", "SAN MATEO DE OTAO", "SAN PEDRO DE CASTA", "SAN PEDRO DE HUANCAYRE", "SANGALLAYA", "SANTA CRUZ DE COCACHACRA", "SANTA EULALIA", "SANTIAGO DE ANCHUCAYA", "SANTIAGO DE TUNA", "SANTO DOMINGO DE LOS OLLEROS", "SURCO"], "HUAURA": ["HUACHO", "AMBAR", "CALETA DE CARQUIN", "CHECRAS", "HUALMAY", "HUAURA", "LEONCIO PRADO", "PACCHO", "SANTA LEONOR", "SANTA MARIA", "SAYAN", "VEGUETA"], "OYON": ["OYON", "ANDAJES", "CAUJUL", "COCHAMARCA", "NAVAN", "PACHANGARA"], "YAUYOS": ["YAUYOS", "ALIS", "AYAUCA", "AYAVIRI", "AZANGARO", "CACRA", "CARANIA", "CATAHUASI", "CHOCOS", "COCHAS", "COLONIA", "HONGOS", "HUAMPARA", "HUANCAYA", "HUANGASCAR", "HUANTAN", "HUAÑEC", "LARAOS", "LINCHA", "MADEAN", "MIRAFLORES", "OMAS", "PUTINZA", "QUINCHES", "QUINOCAY", "SAN JOAQUIN", "SAN PEDRO DE PILAS", "TANTA", "TAURIPAMPA", "TOMAS", "TUPE", "VIÑAC", "VITIS"]}, "LORETO": {"MAYNAS": ["IQUITOS", "ALTO NANAY", "FERNANDO LORES", "INDIANA", "LAS AMAZONAS", "MAZAN", "NAPO", "PUNCHANA", "TORRES CAUSANA", "BELEN", "SAN JUAN BAUTISTA"], "ALTO AMAZONAS": ["YURIMAGUAS", "BALSAPUERTO", "JEBEROS", "LAGUNAS", "SANTA CRUZ", "TENIENTE CESAR LOPEZ ROJAS"], "LORETO": ["NAUTA", "PARINARI", "TIGRE", "TROMPETEROS", "URARINAS"], "MARISCAL RAMON CASTILLA": ["RAMON CASTILLA", "PEBAS", "YAVARI", "SAN PABLO"], "REQUENA": ["REQUENA", "ALTO TAPICHE", "CAPELO", "EMILIO SAN MARTIN", "MAQUIA", "PUINAHUA", "SAQUENA", "SOPLIN", "TAPICHE", "JENARO HERRERA", "YAQUERANA"], "UCAYALI": ["CONTAMANA", "INAHUAYA", "PADRE MARQUEZ", "PAMPA HERMOSA", "SARAYACU", "VARGAS GUERRA"], "DATEM DEL MARAÑON": ["BARRANCA", "CAHUAPANAS", "MANSERICHE", "MORONA", "PASTAZA", "ANDOAS"], "PUTUMAYO": ["PUTUMAYO", "ROSA PANDURO", "TENIENTE MANUEL CLAVERO", "YAGUAS"]}, "MADRE DE DIOS": {"TAMBOPATA": ["TAMBOPATA", "INAMBARI", "LAS PIEDRAS", "LABERINTO"], "MANU": ["MANU", "FITZCARRALD", "MADRE DE DIOS", "HUEPETUHE"], "TAHUAMANU": ["IÑAPARI", "IBERIA", "TAHUAMANU"]}, "MOQUEGUA": {"MARISCAL NIETO": ["MOQUEGUA", "CARUMAS", "CUCHUMBAYA", "SAMEGUA", "SAN CRISTOBAL", "TORATA", "SAN ANTONIO"], "ILO": ["ILO", "EL ALGARROBAL", "PACOCHA"], "GENERAL SANCHEZ CERRO": ["OMATE", "CHOJATA", "COALAQUE", "ICHUÑA", "LA CAPILLA", "LLOQUE", "MATALAQUE", "PUQUINA", "QUINISTAQUILLAS", "UBINAS", "YUNGA"]}, "PASCO": {"PASCO": ["CHAUPIMARCA", "HUACHON", "HUARIACA", "HUAYLLAY", "NINACACA", "PALLANCHACRA", "PAUCARTAMBO", "SAN FRANCISCO DE ASIS DE YARUSYACAN", "SIMON BOLIVAR", "TICLACAYAN", "TINYAHUARCO", "VICCO", "YANACANCHA"], "OXAPAMPA": ["OXAPAMPA", "CHONTABAMBA", "HUANCABAMBA", "PALCAZU", "POZUZO", "PUERTO BERMUDEZ", "VILLA RICA", "CONSTITUCION"], "DANIEL ALCIDES CARRION": ["YANAHUANCA", "CHACAYAN", "GOYLLARISQUIZGA", "PAUCAR", "SAN PEDRO DE PILLAO", "SANTA ANA DE TUSI", "TAPUC", "VILCABAMBA"]}, "PIURA": {"PIURA": ["PIURA", "CASTILLA", "CATACAOS", "CURA MORI", "EL TALLAN", "LA ARENA", "LA UNION", "LAS LOMAS", "TAMBO GRANDE", "VEINTISEIS DE OCTUBRE"], "AYABACA": ["AYABACA", "FRIAS", "JILILI", "LAGUNAS", "MONTERO", "PACAIPAMPA", "PAIMAS", "SAPILLICA", "SICCHEZ", "SUYO"], "HUANCABAMBA": ["HUANCABAMBA", "CANCHAQUE", "EL CARMEN DE LA FRONTERA", "HUARMACA", "LALAQUIZ", "SAN MIGUEL DE EL FAIQUE", "SONDOR", "SONDORILLO"], "MORROPON": ["CHULUCANAS", "BUENOS AIRES", "CHALACO", "LA MATANZA", "MORROPON", "SALITRAL", "SAN JUAN DE BIGOTE", "SANTA CATALINA DE MOSSA", "SANTO DOMINGO", "YAMANGO"], "PAITA": ["PAITA", "AMOTAPE", "ARENAL", "COLAN", "LA HUACA", "TAMARINDO", "VICHAYAL"], "SULLANA": ["SULLANA", "BELLAVISTA", "IGNACIO ESCUDERO", "LANCONES", "MARCAVELICA", "MIGUEL CHECA", "QUERECOTILLO", "SALITRAL"], "TALARA": ["PARIÑAS", "EL ALTO", "LA BREA", "LOBITOS", "LOS ORGANOS", "MANCORA"], "SECHURA": ["SECHURA", "BELLAVISTA DE LA UNION", "BERNAL", "CRISTO NOS VALGA", "VICE", "RINCONADA LLICUAR"]}, "PUNO": {"PUNO": ["PUNO", "ACORA", "AMANTANI", "ATUNCOLLA", "CAPACHICA", "CHUCUITO", "COATA", "HUATA", "MAÑAZO", "PAUCARCOLLA", "PICHACANI", "PLATERIA", "SAN ANTONIO", "TIQUILLACA", "VILQUE"], "AZANGARO": ["AZANGARO", "ACHAYA", "ARAPA", "ASILLO", "CAMINACA", "CHUPA", "JOSE DOMINGO CHOQUEHUANCA", "MUÑANI", "POTONI", "SAMAN", "SAN ANTON", "SAN JOSE", "SAN JUAN DE SALINAS", "SANTIAGO DE PUPUJA", "TIRAPATA"], "CARABAYA": ["MACUSANI", "AJOYANI", "AYAPATA", "COASA", "CORANI", "CRUCERO", "ITUATA", "OLLACHEA", "SAN GABAN", "USICAYOS"], "CHUCUITO": ["JULI", "DESAGUADERO", "HUACULLANI", "KELLUYO", "PISACOMA", "POMATA", "ZEPITA"], "EL COLLAO": ["ILAVE", "CAPAZO", "PILCUYO", "SANTA ROSA", "CONDURIRI"], "HUANCANE": ["HUANCANE", "COJATA", "HUATASANI", "INCHUPALLA", "PUSI", "ROSASPATA", "TARACO", "VILQUE CHICO"], "LAMPA": ["LAMPA", "CABANILLA", "CALAPUJA", "NICASIO", "OCUVIRI", "PALCA", "PARATIA", "PUCARA", "SANTA LUCIA", "VILAVILA"], "MELGAR": ["AYAVIRI", "ANTAUTA", "CUPI", "LLALLI", "MACARI", "NUÑOA", "ORURILLO", "SANTA ROSA", "UMACHIRI"], "MOHO": ["MOHO", "CONIMA", "HUAYRAPATA", "TILALI"], "SAN ROMAN": ["JULIACA", "CABANA", "CABANILLAS", "CARACOTO", "SAN MIGUEL"], "SANDIA": ["SANDIA", "CUYOCUYO", "LIMBANI", "PATAMBUCO", "PHARA", "QUIACA", "SAN JUAN DEL ORO", "YANAHUAYA", "ALTO INAMBARI", "SAN PEDRO DE PUTINA PUNCO"], "YUNGUYO": ["YUNGUYO", "ANAPIA", "COPANI", "CUTURAPI", "OLLARAYA", "TINICACHI", "UNICACHI"], "SAN ANTONIO DE PUTINA": ["PUTINA", "ANANEA", "PEDRO VILCA APAZA", "QUILCAPUNCU", "SINA"]}, "SAN MARTIN": {"MOYOBAMBA": ["MOYOBAMBA", "CALZADA", "HABANA", "JEPELACIO", "SORITOR", "YANTALO"], "BELLAVISTA": ["BELLAVISTA", "ALTO BIAVO", "BAJO BIAVO", "HUALLAGA", "SAN PABLO", "SAN RAFAEL"], "EL DORADO": ["SAN JOSE DE SISA", "AGUA BLANCA", "SAN MARTIN", "SANTA ROSA", "SHATOJA"], "HUALLAGA": ["SAPOSOA", "ALTO SAPOSOA", "EL ESLABON", "PISCOYACU", "SACANCHE", "TINGO DE SAPOSOA"], "LAMAS": ["LAMAS", "ALONSO DE ALVARADO", "BARRANQUITA", "CAYNARACHI", "CUÑUMBUQUI", "PINTO RECODO", "RUMISAPA", "SAN ROQUE DE CUMBAZA", "SHANAO", "TABALOSOS", "ZAPATERO"], "MARISCAL CACERES": ["JUANJUI", "CAMPANILLA", "HUICUNGO", "PACHIZA", "PAJARILLO"], "PICOTA": ["PICOTA", "BUENOS AIRES", "CASPISAPA", "PILLUANA", "PUCACACA", "SAN CRISTOBAL", "SAN HILARION", "SHAMBOYACU", "TINGO DE PONASA", "TRES UNIDOS"], "RIOJA": ["RIOJA", "AWAJUN", "ELIAS SOPLIN VARGAS", "NUEVA CAJAMARCA", "PARDO MIGUEL", "POSIC", "SAN FERNANDO", "YORONGOS", "YURACYACU"], "SAN MARTIN": ["TARAPOTO", "ALBERTO LEVEAU", "CACATACHI", "CHAZUTA", "CHIPURANA", "EL PORVENIR", "HUIMBAYOC", "JUAN GUERRA", "LA BANDA DE SHILCAYO", "MORALES", "PAPAPLAYA", "SAN ANTONIO", "SAUCE", "SHAPAJA"], "TOCACHE": ["TOCACHE", "NUEVO PROGRESO", "POLVORA", "SHUNTE", "UCHIZA"]}, "TACNA": {"TACNA": ["TACNA", "ALTO DE LA ALIANZA", "CALANA", "CIUDAD NUEVA", "INCLAN", "PACHIA", "PALCA", "POCOLLAY", "SAMA", "CORONEL GREGORIO ALBARRACIN LANCHIPA", "LA YARADA-LOS PALOS"], "CANDARAVE": ["CANDARAVE", "CAIRANI", "CAMILACA", "CURIBAYA", "HUANUARA", "QUILAHUANI"], "JORGE BASADRE": ["LOCUMBA", "ILABAYA", "ITE"], "TARATA": ["TARATA", "HEROES ALBARRACIN", "ESTIQUE", "ESTIQUE-PAMPA", "SITAJARA", "SUSAPAYA", "TARUCACHI", "TICACO"]}, "TUMBES": {"TUMBES": ["TUMBES", "CORRALES", "LA CRUZ", "PAMPAS DE HOSPITAL", "SAN JACINTO", "SAN JUAN DE LA VIRGEN"], "ZARUMILLA": ["ZARUMILLA", "AGUAS VERDES", "MATAPALO", "PAPAYAL"], "CONTRALMIRANTE VILLAR": ["ZORRITOS", "CASITAS", "CANOAS DE PUNTA SAL"]}, "UCAYALI": {"CORONEL PORTILLO": ["CALLERIA", "CAMPOVERDE", "IPARIA", "MASISEA", "YARINACOCHA", "NUEVA REQUENA", "MANANTAY"], "ATALAYA": ["RAYMONDI", "SEPAHUA", "TAHUANIA", "YURUA"], "PADRE ABAD": ["PADRE ABAD", "IRAZOLA", "CURIMANA", "NESHUYA", "ALEXANDER VON HUMBOLDT", "BOQUERON", "HUIPOCA"], "PURUS": ["PURUS"]}};
+</script>
+<script>
+const ANIO = 2027, VERSION = 'Padron_Beneficiarios_CITE_2027_v1', STORE = 'cite_padron_bandeja_2027';
+const NSNR = 'No sabe / No responde';
+
+// Seis tipos de beneficiario: los cinco del RNA y "Otros"
+const TIPOS = {
+  'Artesano': {doc:'DNI', persona:'Natural', admin:'ARTESANO', txt:'Artesano (DNI)'},
+  'Asociación de artesanos': {doc:'PART', persona:'Jurídica', admin:'ASOCIACIÓN DE ARTESANOS', txt:'Asociación de artesanos (Partida)'},
+  'Cooperativa artesanal': {doc:'PART', persona:'Jurídica', admin:'COOPERATIVA ARTESANAL', txt:'Cooperativa artesanal (Partida)'},
+  'Empresa de la actividad artesanal': {doc:'RUC', persona:'Jurídica', admin:'EMPRESA DE LA ACTIVIDAD ARTESANAL', txt:'Empresa de la actividad artesanal (RUC)'},
+  'Institución privada de desarrollo vinculada con el sector artesanal': {doc:'RUC', persona:'Jurídica', admin:'INSTITUCIÓN PRIVADA DE DESARROLLO', txt:'Institución privada de desarrollo vinculada con el sector artesanal (RUC)'},
+  'Otros': {txt:'Otros'}
+};
+const OTROS = ['Alpaquero','Comercializadores de artesanía','Compradores institucionales','Comunidades artesanales','Diseñadores',
+  'Equipos creativos y técnicos especializados','Exportadores y operadores comerciales','Instituciones educativas (educación básica)',
+  'Operadores turísticos','Proveedores de materias primas','Proveedores de servicios técnicos','Turistas internacionales',
+  'Turistas nacionales','Universidades, institutos y escuelas de diseño','Otro (especificar)'];
+const PUEBLOS = ["Achuar", "Aimara", "Amahuaca", "Ashaninka", "Asheninka", "Awajún", "Bora", "Cashinahua", "Chapra", "Ese Eja", "Harakbut", "Ikitu", "Iskonawa", "Jíbaro", "Kakataibo", "Kandozi", "Kapanawa", "Kichwa", "Kukama Kukamiria", "Madija", "Maijuna", "Matsés", "Matsigenka", "Murui-Muinan", "Nahua", "Nanti", "Nomatsigenga", "Ocaina", "Quechuas", "Secoya", "Sharanahua", "Shawi", "Shipibo-Konibo", "Shiwilu", "Ticuna", "Urarina", "Wampis", "Yagua", "Yaminahua", "Yanesha", "Yine"];
+const LENGUAS = ["Castellano", "Quechua", "Aimara", "Achuar", "Amahuaca", "Arabela", "Asháninka", "Asheninka", "Awajún", "Bora", "Cashinahua", "Ese Eja", "Harakbut", "Ikitu", "Iskonawa", "Kakataibo", "Kandozi-Chapra", "Kapanawa", "Kawki", "Kukama Kukamiria", "Madija", "Maijki", "Matsés", "Matsigenka", "Munichi", "Murui-Muinan", "Nahua", "Nomatsigenga", "Ocaina", "Secoya", "Sharanahua", "Shawi", "Shipibo-Konibo", "Shiwilu", "Ticuna", "Urarina", "Wampis", "Yagua", "Yaminahua", "Yanesha", "Yine"];
+const LINEAS = ["01 Alfarería y cerámica", "02 Bisutería", "03 Cerería", "04 Cueros y pieles", "05 Fibras vegetales", "06 Imaginería", "07 Instrumentos musicales", "08 Joyería y orfebrería", "09 Resinas Naturales", "10 Mates y huingos", "11 Metalistería", "12 Pintura", "13 Recurso acuícola", "14 Talla", "15 Textilería", "16 Vidrio", "17 Artesania nuevas y otras no identificadas"];
+const DOCS = {
+  DNI: {nombre:'DNI', re:/^\d{8}$/, len:8, msg:'El DNI debe tener 8 dígitos.'},
+  PART:{nombre:'Partida registral', re:/^\d{8}$/, len:8, msg:'La partida registral debe tener 8 dígitos.'},
+  RUC: {nombre:'RUC', re:/^20\d{9}$/, len:11, msg:'El RUC debe tener 11 dígitos e iniciar con 20.'},
+  CE:  {nombre:'Carné de extranjería', re:/^[A-Z0-9]{6,15}$/, len:15, msg:'Ingrese entre 6 y 15 letras o números.'},
+  PAS: {nombre:'Pasaporte', re:/^[A-Z0-9]{6,15}$/, len:15, msg:'Ingrese entre 6 y 15 letras o números.'}
+};
+const DEMO = {
+  'DNI-11111111':{tipo_administrado:'ARTESANO',id_entidad:'DNI - 11111111',nombre:'Persona Ficticia, Uno',ruc:'',region:'AYACUCHO',provincia:'HUAMANGA',distrito:'QUINUA',direccion:'Jr. De Prueba 123',constancia:'ART - 000000',celular:'900000001',correo:'PRUEBA@EJEMPLO.COM',edad:64,sexo:'Femenino',instruccion:'SECUNDARIA',autopercepcion:'Quechua',lengua:'Quechua',discapacidad:'No',linea:'15 Textilería'},
+  'DNI-22222222':{tipo_administrado:'ARTESANO',id_entidad:'DNI - 22222222',nombre:'Persona Ficticia, Dos',ruc:'',region:'UCAYALI',provincia:'CORONEL PORTILLO',distrito:'YARINACOCHA',direccion:'Av. De Prueba 456',constancia:'ART - 000001',celular:'900000002',correo:'',edad:27,sexo:'Masculino',instruccion:'',autopercepcion:'Indígena de la Amazonía: Shipibo-Konibo',lengua:'Shipibo-Konibo',discapacidad:'No',linea:'02 Bisutería'},
+  'PART-11111111':{tipo_administrado:'ASOCIACIÓN DE ARTESANOS',id_entidad:'PART - 11111111',nombre:'Asociación Ficticia De Artesanos',ruc:'',region:'PUNO',provincia:'PUNO',distrito:'PUNO',direccion:'Jr. De Prueba 789',constancia:'ASO - 000000',celular:'900000003',correo:'ASOCIACION@EJEMPLO.COM',edad:45,sexo:'Femenino',instruccion:'',autopercepcion:'',lengua:'',discapacidad:'',linea:'15 Textilería',fecha_creacion:'2019-05-10'},
+  'RUC-20100000009':{tipo_administrado:'EMPRESA DE LA ACTIVIDAD ARTESANAL',id_entidad:'RUC - 20100000009',nombre:'Empresa Ficticia S.A.C.',ruc:'20100000009',region:'LIMA',provincia:'LIMA',distrito:'LINCE',direccion:'Av. De Prueba 100',constancia:'EMP - 000000',celular:'900000004',correo:'EMPRESA@EJEMPLO.COM',edad:'',sexo:'',instruccion:'',autopercepcion:'',lengua:'',discapacidad:'',linea:'08 Joyería y orfebrería',fecha_creacion:'2015-03-02'}
+};
+
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const radio = n => (document.querySelector('input[name="'+n+'"]:checked') || {}).value || '';
+const prueba = !APPS_SCRIPT_URL;
+const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let clave = '', citeAcceso = '', bandeja = [], consulta = null, turno = 0, enviando = false;
+const cache = {};
+
+/* ───── utilidades ───── */
+let tToast;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('show'), 4500); }
+function opciones(id, arr, ph){ const s = $(id); s.replaceChildren(new Option(ph || '– Seleccione –', '')); arr.forEach(o => s.add(Array.isArray(o) ? new Option(o[1], o[0]) : new Option(o, o))); }
+function elegir(id, v){ const s = $(id); if (v && ![...s.options].some(o => o.value === v)) s.add(new Option(v, v)); s.value = v || ''; }
+async function llamar(datos){
+  const r = await fetch(APPS_SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({k:clave}, datos))});
+  return r.json();
+}
+function rucValido(r){ const w = [5,4,3,2,7,6,5,4,3,2]; const s = w.reduce((a,p,i) => a + p*Number(r[i]), 0); return Number(r[10]) === (11 - s%11) % 10; }
+function grupoEdad(e){ e = Number(e); return !e ? '' : e < 18 ? 'Menor de 18' : e < 30 ? 'Joven' : e < 60 ? 'Adulto' : 'Adulto mayor'; }
+function marcar(id, msg){
+  const el = $(id); el.classList.toggle('bad', !!msg); el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  let e = $('e_'+id);
+  if (!e){ e = document.createElement('span'); e.className = 'err'; e.id = 'e_'+id; el.closest('.f').append(e); el.setAttribute('aria-describedby', e.id); }
+  e.textContent = msg || '';
+}
+function limpiarErrores(){ document.querySelectorAll('#form .err').forEach(e => e.textContent = ''); document.querySelectorAll('#form .bad').forEach(e => { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); }); }
+
+/* ───── ubigeo (a_ = actividad, b_ = beneficiario) ───── */
+function ubiRegion(p){ opciones(p+'region', Object.keys(ubigeoData).sort(), '– Seleccione región –'); ubiProv(p); }
+function ubiProv(p){ const r = val(p+'region'); opciones(p+'provincia', Object.keys(ubigeoData[r] || {}).sort(), '– Seleccione provincia –'); $(p+'provincia').disabled = !ubigeoData[r]; ubiDist(p); }
+function ubiDist(p){ const d = ((ubigeoData[val(p+'region')] || {})[val(p+'provincia')] || []).slice().sort(); opciones(p+'distrito', d, '– Seleccione distrito –'); $(p+'distrito').disabled = !d.length; }
+
+/* ───── información básica y actividad ───── */
+function cambiarCite(){
+  const c = val('cite'), acts = consolidadoActividades.filter(a => a.cite === c).sort((a,b) => a.codigo.localeCompare(b.codigo, undefined, {numeric:true}));
+  $('tipoCite').value = citeTipo[c] || '';
+  opciones('actividad', acts.map(a => [a.codigo, '['+a.codigo+'] '+a.nombre]), !c ? '– Seleccione primero el CITE –' : acts.length ? '– Seleccione actividad –' : 'Este CITE no tiene actividades en el catálogo');
+  $('actividad').disabled = !acts.length; cambiarActividad();
+}
+function actividadSel(){ return consolidadoActividades.find(a => a.cite === val('cite') && a.codigo === val('actividad')); }
+function cambiarActividad(){ const a = actividadSel(); $('modalidad').value = a ? a.modalidad : ''; $('tipoAct').value = a ? a.tipo : ''; }
+function cambiarFechas(){
+  const i = val('fecha'), f = val('fecha_fin');
+  $('fecha_fin').min = i > ANIO+'-01-01' ? i : ANIO+'-01-01';
+  $('mes').value = f ? monthNames[Number(f.split('-')[1]) - 1] : '';
+  marcar('fecha_fin', errorFechas(i, f));
+}
+function errorFechas(i, f){ return !f ? '' : f.slice(0,4) !== String(ANIO) ? 'La actividad debe culminar en '+ANIO+'.' : i && f < i ? 'La fecha de fin no puede ser anterior a la fecha de inicio.' : ''; }
+
+/* ───── tipo de beneficiario y documento ───── */
+function perfil(){
+  const t = val('tipoBenef'); if (!t) return null;
+  if (t !== 'Otros') return Object.assign({otros:false}, TIPOS[t]);
+  const o = val('otros'), p = radio('persona');
+  if (!o || !p) return null;
+  const ext = o === 'Turistas internacionales' && p === 'Natural';
+  const doc = p === 'Jurídica' ? 'RUC' : ext ? {'DNI':'DNI','Carné de extranjería':'CE','Pasaporte':'PAS'}[val('docTipo')] : 'DNI';
+  return {otros:true, persona:p, doc, admin:'', ext};
+}
+function cambiarTipo(){
+  const otros = val('tipoBenef') === 'Otros';
+  $('w_otros').hidden = !otros;
+  if (!otros) $('otros').value = '';
+  $('w_otroTxt').hidden = val('otros') !== 'Otro (especificar)';
+  $('w_persona').hidden = !val('otros');
+  if (!val('otros')) document.querySelectorAll('input[name=persona]').forEach(r => r.checked = false);
+  prepararDocumento();
+}
+function prepararDocumento(){
+  const p = perfil();
+  $('espera').hidden = !!p; $('bloqueDoc').hidden = !p;
+  $('espera').textContent = val('tipoBenef') === 'Otros' ? 'Indique la categoría y si es persona natural o jurídica.' : 'Seleccione primero el tipo de beneficiario.';
+  $('doc').value = ''; marcar('doc', ''); limpiarDatos();
+  if (!p) return;
+  const d = DOCS[p.doc];
+  $('w_docTipo').hidden = !p.ext;
+  $('lbDoc').textContent = p.doc === 'RUC' ? 'RUC (inicia con 20)' : d.nombre;
+  $('doc').maxLength = p.doc === 'CE' || p.doc === 'PAS' ? d.len : 20; $('doc').inputMode = p.doc === 'CE' || p.doc === 'PAS' ? 'text' : 'numeric';
+  $('btnBuscar').textContent = p.doc === 'CE' || p.doc === 'PAS' ? 'Continuar' : 'Consultar RNA';
+}
+function limpiarDatos(){ turno++; consulta = null; $('datos').hidden = true; $('alerta').hidden = true; $('estado').className = ''; $('estado').textContent = ''; $('btnBuscar').disabled = false; }
+function estado(tipo, texto){ $('estado').className = 'msg '+tipo; $('estado').textContent = texto; }
+
+// Consistencia de dígitos: el exceso se avisa al escribir o pegar; lo incompleto, al salir del campo
+function errorLargo(v, len, nombre, alSalir){
+  return v && (v.length > len || (alSalir && v.length < len)) ? nombre+': debe tener '+len+' dígitos y ha ingresado '+v.length+'.' : '';
+}
+function salirDoc(){ const p = perfil(); if (!p || p.doc === 'CE' || p.doc === 'PAS') return; const m = errorLargo(val('doc'), DOCS[p.doc].len, DOCS[p.doc].nombre, true); if (m) marcar('doc', m); }
+function escribirDoc(){
+  const p = perfil(), el = $('doc'); if (!p) return;
+  const libre = p.doc === 'CE' || p.doc === 'PAS';
+  el.value = libre ? el.value.toUpperCase().replace(/[^A-Z0-9]/g,'') : el.value.replace(/\D/g,'');
+  if (consulta || !$('datos').hidden || $('estado').textContent) limpiarDatos();
+  marcar('doc', libre ? '' : errorLargo(el.value, DOCS[p.doc].len, DOCS[p.doc].nombre, false));
+  if (!libre && el.value.length === DOCS[p.doc].len) buscar();
+}
+async function buscar(){
+  const p = perfil(); if (!p) return;
+  const n = val('doc'), d = DOCS[p.doc];
+  if (!d.re.test(n)) return marcar('doc', (p.doc === 'CE' || p.doc === 'PAS' ? '' : errorLargo(n, d.len, d.nombre, true)) || d.msg);
+  if (p.doc === 'RUC' && !rucValido(n)) return marcar('doc', 'El RUC no es válido: revise los dígitos.');
+  marcar('doc',''); limpiarDatos();
+  if (p.doc === 'CE' || p.doc === 'PAS') return mostrar(p, n, null);
+  const mi = turno, llave = p.doc+'-'+n, ck = llave+'-'+p.admin;
+  $('btnBuscar').disabled = true; estado('info', 'Consultando la base de datos del RNA…');
+  try {
+    let r = cache[ck];
+    if (!r) r = prueba ? {ok:true, figura:!!DEMO[llave], datos:DEMO[llave]} : await llamar({action:'buscar', tipo:p.doc, numero:n, administrado:p.admin});
+    if (mi !== turno) return;
+    if (!r.ok) throw new Error(r.error || '');
+    cache[ck] = r; mostrar(p, n, r.figura ? r.datos : null);
+  } catch(e){
+    if (mi === turno) estado('crit', 'No se pudo consultar el RNA. Revise su conexión y pulse «Consultar RNA» otra vez.');
+  } finally { if (mi === turno) $('btnBuscar').disabled = false; }
+}
+
+/* ───── datos del beneficiario ───── */
+function poner(id, v, bloquear){
+  const el = $(id), sel = el.tagName === 'SELECT';
+  v = v === undefined || v === null ? '' : String(v);
+  sel ? elegir(id, v) : el.value = v;
+  const b = bloquear && v !== ''; sel ? el.disabled = b : el.readOnly = b;
+}
+function etiquetaTipo(){ const t = val('tipoBenef'); return t !== 'Otros' ? t : val('otros') === 'Otro (especificar)' ? (val('otroTxt') || 'Otro') : val('otros'); }
+function mostrar(p, n, d){
+  const jur = p.persona === 'Jurídica', x = d || {}, f = !!d;
+  consulta = {p, n, figura:f, datos:x};
+  llenarListas();
+  const correoOk = RE_CORREO.test(x.correo || ''), celOk = /^9\d{8}$/.test(x.celular || '');
+  poner('b_admin', f ? x.tipo_administrado : etiquetaTipo().toUpperCase()); $('b_admin').readOnly = true;
+  poner('b_ident', f ? x.id_entidad : ({DNI:'DNI',PART:'PART',RUC:'RUC',CE:'CE',PAS:'PASAPORTE'}[p.doc])+' - '+n); $('b_ident').readOnly = true;
+  poner('b_nombre', x.nombre, 1); poner('b_direccion', x.direccion, 1); poner('b_constancia', x.constancia, 1);
+  poner('b_celular', celOk ? x.celular : '', 1); poner('b_correo', correoOk ? x.correo : '', 1);
+  poner('b_edad', x.edad, 1); $('b_grupo').value = grupoEdad(x.edad); poner('b_sexo', x.sexo, 1);
+  poner('b_instruccion', x.instruccion, 1); poner('b_auto', x.autopercepcion, 1); poner('b_lengua', x.lengua, 1);
+  poner('b_discapacidad', x.discapacidad === 'Si' ? 'Sí' : x.discapacidad, 1); poner('b_linea', x.linea, 1);
+  ubiRegion('b_');
+  if (p.ext) $('b_region').add(new Option('EXTRANJERO','EXTRANJERO'), 1);
+  $('b_region').disabled = false;
+  if (f){ ['region','provincia','distrito'].forEach((c,i) => { elegir('b_'+c, x[c]); if (i === 0) ubiProv('b_'); if (i === 1) ubiDist('b_'); $('b_'+c).disabled = !!x[c]; }); }
+  $('lbNombre').textContent = jur ? 'Razón social' : 'Apellidos y nombres';
+  $('b_constancia').placeholder = f ? '' : 'Si es posterior a 10/2026';
+  // Otros: RUC de persona natural / fecha de creación de persona jurídica
+  const ruc10 = /^10\d{9}$/.test(x.ruc || '') ? x.ruc : '';
+  $('w_tieneRuc').hidden = !(p.otros && !jur);
+  document.querySelectorAll('input[name=tieneRuc]').forEach(r => r.checked = !!ruc10 && r.value === 'Sí');
+  $('b_ruc').value = ruc10; $('w_ruc').hidden = !(p.otros && !jur && ruc10);
+  $('w_creacion').hidden = !(p.otros && jur); poner('b_creacion', x.fecha_creacion, 1);
+  $('b_creacion').max = new Date().toLocaleDateString('en-CA');
+  document.querySelectorAll('.pn').forEach(e => e.hidden = jur);
+  document.querySelectorAll('.rl').forEach(e => e.hidden = !jur);
+  document.querySelectorAll('[data-req]').forEach(e => { const q = e.dataset.req; e.hidden = q === 'art' ? p.otros : q === 'linea' ? p.otros : jur; });
+  limpiarErrores();
+  $('alerta').hidden = !f || correoOk;
+  if (f){
+    const dif = p.admin && x.tipo_administrado.indexOf(p.admin) !== 0;
+    estado(dif ? 'warn' : 'ok', dif ? 'Figura en el RNA como '+x.tipo_administrado+'. Revise si el tipo de beneficiario seleccionado es correcto.'
+      : 'Figura en el RNA. Los datos se cargaron automáticamente; complete solo los campos que estén vacíos.');
+  } else estado('info', p.doc === 'CE' || p.doc === 'PAS' ? 'Complete los datos del beneficiario.' : 'No figura en el RNA (base al 31/10/2026). Complete los datos del beneficiario.');
+  $('datos').hidden = false;
+}
+function llenarListas(){
+  opciones('b_sexo', ['Femenino','Masculino']);
+  opciones('b_instruccion', ['SIN NIVEL','INICIAL','PRIMARIA','SECUNDARIA','SUPERIOR',NSNR]);
+  opciones('b_auto', ['Quechua','Aimara'].concat(PUEBLOS.map(x => 'Indígena de la Amazonía: '+x), ['Otro pueblo indígena u originario','Negro / Afroperuano','Blanco','Mestizo','Otro',NSNR]));
+  opciones('b_lengua', LENGUAS.concat(['Lengua extranjera','Otra',NSNR]));
+  opciones('b_discapacidad', ['No','Sí',NSNR]); opciones('b_linea', LINEAS);
+}
+
+/* ───── validación y armado del registro ───── */
+function validar(){
+  limpiarErrores(); let primero = null;
+  const mal = (id, m, foco) => { marcarOk(id, m); primero = primero || foco || $(id); };
+  const marcarOk = (id, m) => { if ($('e_'+id) && !$(id)) $('e_'+id).textContent = m; else if (id === 'forma' || id === 'persona') $('e_'+id).textContent = m; else marcar(id, m); };
+  const req = id => { if (!val(id)) mal(id, 'Complete este campo.'); };
+  ['cite','responsable','actividad'].forEach(req);
+  if (!radio('forma')) mal('forma', 'Seleccione una opción.', document.querySelector('input[name=forma]'));
+  ['fecha','fecha_fin'].forEach(req);
+  const ef = errorFechas(val('fecha'), val('fecha_fin')); if (ef) mal('fecha_fin', ef);
+  ['a_region','a_provincia','a_distrito','lugar','tipoBenef'].forEach(req);
+  if (val('tipoBenef') === 'Otros'){
+    req('otros'); if (val('otros') === 'Otro (especificar)') req('otroTxt');
+    if (val('otros') && !radio('persona')) mal('persona', 'Seleccione una opción.', document.querySelector('input[name=persona]'));
+  }
+  const p = perfil();
+  if (p){
+    if (!consulta || consulta.n !== val('doc')) mal('doc', val('doc') ? 'Consulte el documento antes de agregar el registro.' : DOCS[p.doc].msg);
+    else {
+      const jur = p.persona === 'Jurídica';
+      req('b_nombre');
+      if (p.otros && !jur){
+        if (!radio('tieneRuc')) mal('tieneRuc', 'Seleccione una opción.', document.querySelector('input[name=tieneRuc]'));
+        if (radio('tieneRuc') === 'Sí'){
+          const r = val('b_ruc');
+          if (!/^10\d{9}$/.test(r)) mal('b_ruc', 'El RUC debe tener 11 dígitos e iniciar con 10.');
+          else if (!rucValido(r)) mal('b_ruc', 'El RUC no es válido: revise los dígitos.');
+          else if (p.doc === 'DNI' && r.slice(2,10) !== val('doc')) mal('b_ruc', 'El RUC no corresponde al DNI ingresado.');
+        }
+      }
+      if (p.otros && jur) { req('b_creacion'); if (val('b_creacion') > $('b_creacion').max) mal('b_creacion', 'La fecha no puede ser futura.'); }
+      req('b_region'); if (val('b_region') !== 'EXTRANJERO') ['b_provincia','b_distrito'].forEach(req);
+      if (val('b_celular') && !/^9\d{8}$/.test(val('b_celular'))) mal('b_celular', 'El celular debe tener 9 dígitos e iniciar con 9.');
+      if (val('b_correo') && !RE_CORREO.test(val('b_correo'))) mal('b_correo', 'Ingrese un correo válido (ej.: nombre@dominio.com).');
+      if (!jur){ req('b_edad'); req('b_sexo'); }
+      if (val('b_edad') && !(Number(val('b_edad')) >= 1 && Number(val('b_edad')) <= 110)) mal('b_edad', 'Ingrese una edad entre 1 y 110.');
+      if (!p.otros){ req('b_linea'); if (!jur) ['b_instruccion','b_auto','b_lengua','b_discapacidad'].forEach(req); }
+    }
+  }
+  if (primero){ primero.focus(); primero.scrollIntoView({block:'center'}); toast('Revise los campos marcados en rojo.'); }
+  return !primero;
+}
+function idUnico(){ return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12); }
+function armar(){
+  const a = actividadSel(), p = consulta.p, jur = p.persona === 'Jurídica', otros = p.otros;
+  return {
+    'ID_REGISTRO':idUnico(), 'Año':ANIO, 'CITE':val('cite'), 'Tipo de CITE':val('tipoCite'), 'Responsable':val('responsable'),
+    'Código actividad':a.codigo, 'Nombre de la actividad':a.nombre, 'Modalidad de intervención':a.modalidad, 'Tipo de actividad':a.tipo,
+    'Forma de desarrollo':radio('forma'), 'Fecha de inicio':val('fecha'), 'Fecha de fin':val('fecha_fin'), 'Mes':val('mes'),
+    'Región de la actividad':val('a_region'), 'Provincia de la actividad':val('a_provincia'), 'Distrito de la actividad':val('a_distrito'), 'Lugar':val('lugar'),
+    'Tipo de beneficiario':val('tipoBenef'), 'Categoría de otros beneficiarios':val('otros'),
+    'Especificación de otro':val('otros') === 'Otro (especificar)' ? val('otroTxt') : '', 'Tipo de persona':p.persona,
+    'Tipo de documento':DOCS[p.doc].nombre, 'Número de documento':consulta.n,
+    'Cuenta con RUC':p.doc === 'RUC' ? 'Sí' : otros && !jur ? radio('tieneRuc') : '',
+    'RUC':p.doc === 'RUC' ? consulta.n : otros && !jur && radio('tieneRuc') === 'Sí' ? val('b_ruc') : '',
+    'Nombre o razón social':val('b_nombre'), 'Fecha de creación o inicio de actividades':jur ? val('b_creacion') : '',
+    'Figura en el RNA':consulta.figura ? 'Sí' : 'No', 'Tipo de administrado':val('b_admin'), 'ID_ENTIDAD':val('b_ident'), 'Constancia RNA':val('b_constancia'),
+    'Región':val('b_region'), 'Provincia':val('b_provincia'), 'Distrito':val('b_distrito'), 'Dirección':val('b_direccion'),
+    'Celular':val('b_celular'), 'Correo electrónico':val('b_correo'), 'Edad':val('b_edad'), 'Grupo_Edad':val('b_grupo'), 'Sexo':val('b_sexo'),
+    'Grado de instrucción':jur ? '' : val('b_instruccion'), 'Autopercepción':jur ? '' : val('b_auto'), 'Lengua_Materna':jur ? '' : val('b_lengua'),
+    'Discapacidad':jur ? '' : val('b_discapacidad'), 'Línea artesanal':val('b_linea'),
+    'Alerta RNA':$('alerta').hidden ? '' : 'FALTA ACTUALIZAR DATOS EN EL RNA', 'Versión formulario':VERSION
+  };
+}
+
+/* ───── bandeja y envío ───── */
+function guardarBandeja(){ try { localStorage.setItem(STORE, JSON.stringify(bandeja)); } catch(e){} }
+function pintar(){
+  $('num').textContent = 'N.º '+(bandeja.length+1); $('cuenta').textContent = bandeja.length;
+  $('bandeja').hidden = !bandeja.length; $('btnEnviar').disabled = enviando || !bandeja.length;
+  $('btnEnviar').textContent = enviando ? 'Enviando…' : 'Enviar a Google Sheets';
+  $('lista').replaceChildren(...bandeja.map(r => {
+    const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('p'), x = document.createElement('button');
+    b.textContent = r.d['Nombre o razón social'];
+    t.textContent = r.d['ID_ENTIDAD']+' · ['+r.d['Código actividad']+'] '+r.d['Nombre de la actividad'];
+    d.append(b, t);
+    if (r.error){ const e = document.createElement('p'); e.className = 'err'; e.textContent = r.error; d.append(e); }
+    x.type = 'button'; x.className = 'btn btn-line'; x.textContent = 'Eliminar'; x.disabled = enviando; x.setAttribute('aria-label','Eliminar a '+r.d['Nombre o razón social']);
+    x.onclick = () => { if (confirm('¿Eliminar este registro de la bandeja?')){ bandeja = bandeja.filter(q => q !== r); guardarBandeja(); pintar(); } };
+    li.append(d, x); return li;
+  }));
+}
+async function enviar(){
+  if (prueba) return toast('Vista de prueba: falta conectar el formulario a Google Sheets.');
+  enviando = true; pintar(); let ok = 0, falla = '';
+  const cola = bandeja.slice();
+  try {
+    for (let i = 0; i < cola.length; i += 50){
+      const lote = cola.slice(i, i+50), r = await llamar({action:'guardar', registros:lote.map(q => q.d)});
+      if (!r.ok) throw new Error(r.error);
+      r.resultados.forEach(z => { if (z.ok){ ok++; bandeja = bandeja.filter(q => q.d['ID_REGISTRO'] !== z.id); } else { const q = bandeja.find(q => q.d['ID_REGISTRO'] === z.id); if (q) q.error = z.error; } });
+      guardarBandeja();
+    }
+  } catch(e){ falla = e instanceof TypeError || e instanceof SyntaxError ? 'No hubo respuesta del servidor. Los registros siguen en la bandeja; vuelva a enviarlos.' : e.message; }
+  enviando = false; pintar();
+  toast(falla || (bandeja.length ? ok+' enviado(s) y '+bandeja.length+' con observación. Revise la lista.' : ok+' registro(s) enviados correctamente.'));
+}
+
+/* ───── inicio ───── */
+function limpiarTodo(){
+  $('form').reset(); $('year').value = ANIO;
+  if (citeAcceso && citeAcceso !== 'DCITAT'){ elegir('cite', citeAcceso); $('cite').disabled = true; }
+  cambiarCite(); ubiRegion('a_'); cambiarTipo(); cambiarFechas(); limpiarErrores();
+}
+function iniciar(){
+  opciones('cite', citeData); opciones('otros', OTROS);
+  opciones('tipoBenef', Object.keys(TIPOS).map(k => [k, TIPOS[k].txt]));
+  llenarListas(); ubiRegion('a_'); ubiRegion('b_');
+  try { bandeja = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch(e){ bandeja = []; }
+  $('cite').onchange = cambiarCite; $('actividad').onchange = cambiarActividad;
+  $('fecha').onchange = $('fecha_fin').onchange = $('fecha_fin').oninput = cambiarFechas;
+  ['a_','b_'].forEach(p => { $(p+'region').onchange = () => ubiProv(p); $(p+'provincia').onchange = () => ubiDist(p); });
+  $('tipoBenef').onchange = $('otros').onchange = cambiarTipo; $('docTipo').onchange = prepararDocumento;
+  document.querySelectorAll('input[name=persona]').forEach(r => r.onchange = prepararDocumento);
+  $('otroTxt').oninput = () => { if (consulta && !consulta.figura) $('b_admin').value = etiquetaTipo().toUpperCase(); };
+  $('doc').oninput = escribirDoc; $('btnBuscar').onclick = buscar;
+  $('doc').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); buscar(); } };
+  document.querySelectorAll('input[name=tieneRuc]').forEach(r => r.onchange = () => { $('w_ruc').hidden = radio('tieneRuc') !== 'Sí'; });
+  $('doc').onblur = salirDoc;
+  [['b_ruc',11,'RUC'],['b_celular',9,'Celular']].forEach(([id,len,nom]) => {
+    $(id).oninput = () => { $(id).value = $(id).value.replace(/\D/g,''); marcar(id, errorLargo($(id).value, len, nom, false)); };
+    $(id).onblur = () => { const m = errorLargo($(id).value, len, nom, true); if (m) marcar(id, m); };
+  });
+  $('b_edad').oninput = e => { e.target.value = e.target.value.replace(/\D/g,''); $('b_grupo').value = grupoEdad(e.target.value); };
+  $('btnLimpiar').onclick = limpiarTodo; $('btnEnviar').onclick = enviar;
+  $('form').onsubmit = e => { e.preventDefault(); if (enviando || !validar()) return; bandeja.push({d:armar(), error:''}); guardarBandeja(); limpiarTodo(); pintar(); toast('Beneficiario agregado a la bandeja.'); };
+  limpiarTodo(); pintar();
+  if (prueba){ $('avisoPrueba').hidden = false; return; }
+  $('gate').hidden = false;
+  $('gateForm').onsubmit = e => { e.preventDefault(); entrar(val('clave')); };
+  const k = new URLSearchParams(location.hash.slice(1)).get('k') || new URLSearchParams(location.search).get('k');
+  if (k){ $('clave').value = k; entrar(k); } else $('clave').focus();
+}
+async function entrar(k){
+  if (!k) return $('e_clave').textContent = 'Ingrese la clave.';
+  clave = k; $('btnClave').disabled = true; $('btnClave').textContent = 'Verificando…'; $('e_clave').textContent = '';
+  try {
+    const r = await llamar({action:'acceso'});
+    if (r.ok){ citeAcceso = r.cite; limpiarTodo(); $('gate').hidden = true; }
+    else $('e_clave').textContent = r.error;
+  } catch(e){ $('e_clave').textContent = 'No hubo respuesta del servidor. Intente nuevamente.'; }
+  $('btnClave').disabled = false; $('btnClave').textContent = 'Ingresar';
+}
+iniciar();
+</script>
+</body>
+</html>
