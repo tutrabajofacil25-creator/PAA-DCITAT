@@ -102,7 +102,7 @@ footer{text-align:center;padding:6px 18px 26px;color:var(--text3);font-size:12px
     DNI 11111111 (figura en el RNA), DNI 22222222 (figura sin correo), partida 11111111 (asociación), RUC 20100000009 (empresa).
     Cualquier otro documento se mostrará como no inscrito.
   </div>
-  <p class="counter">Completando el registro <b id="num">N.º 1</b>. Los campos con <span class="req">*</span> son obligatorios.</p>
+  <p class="counter">Los campos con <span class="req">*</span> son obligatorios.</p>
 
   <form id="form" novalidate>
     <section class="card">
@@ -127,8 +127,8 @@ footer{text-align:center;padding:6px 18px 26px;color:var(--text3);font-size:12px
             <label><input type="radio" name="forma" value="Virtual"><span>Virtual</span></label>
             <label><input type="radio" name="forma" value="Mixta"><span>Mixta</span></label>
           </div><span class="err" id="e_forma"></span></div>
-        <div class="f s2"><label for="fecha">Fecha de inicio <span class="req">*</span></label><input type="date" id="fecha" required max="2027-12-31"></div>
-        <div class="f s2"><label for="fecha_fin">Fecha de fin <span class="req">*</span></label><input type="date" id="fecha_fin" required min="2027-01-01" max="2027-12-31"></div>
+        <div class="f s2"><label for="fecha">Fecha de inicio <span class="req">*</span></label><input type="date" id="fecha" required max="9999-12-31"></div>
+        <div class="f s2"><label for="fecha_fin">Fecha de fin <span class="req">*</span></label><input type="date" id="fecha_fin" required max="9999-12-31"></div>
         <div class="f s2"><label for="mes">Mes <small>(en que culminó la actividad)</small></label><input id="mes" readonly placeholder="Se llena con la fecha de fin"></div>
       </div>
     </section>
@@ -168,7 +168,7 @@ footer{text-align:center;padding:6px 18px 26px;color:var(--text3);font-size:12px
             <div class="docrow"><input id="doc" autocomplete="off"><button type="button" class="btn btn-dark" id="btnBuscar">Consultar RNA</button></div></div>
         </div>
         <div id="estado" role="status"></div>
-        <div class="msg crit alerta" id="alerta" role="alert" hidden>FALTA ACTUALIZAR DATOS EN EL RNA<span>El beneficiario figura en el RNA sin un correo electrónico válido.</span></div>
+        <div class="msg crit alerta" id="alerta" role="alert" hidden>FALTA ACTUALIZAR DATOS EN EL RNA<span id="alertaDet"></span></div>
         <div class="grid" id="datos" hidden>
           <div class="f s4"><label for="b_admin">Tipo de administrado</label><input id="b_admin" readonly></div>
           <div class="f s2"><label for="b_ident">ID_ENTIDAD</label><input id="b_ident" readonly></div>
@@ -182,16 +182,16 @@ footer{text-align:center;padding:6px 18px 26px;color:var(--text3);font-size:12px
           <div class="f s2"><label for="b_distrito">Distrito <span class="req">*</span></label><select id="b_distrito"></select></div>
           <div class="f s6"><label for="b_direccion">Dirección</label><input id="b_direccion" maxlength="250"></div>
           <div class="f s2"><label for="b_constancia">Constancia RNA</label><input id="b_constancia" maxlength="20"></div>
-          <div class="f s2"><label for="b_celular">Celular</label><input id="b_celular" maxlength="20" inputmode="numeric" placeholder="9 dígitos"></div>
+          <div class="f s2"><label for="b_celular">Celular <span class="req">*</span></label><input id="b_celular" maxlength="20" inputmode="numeric" placeholder="9 dígitos"></div>
           <div class="f s2"><label for="b_correo">Correo electrónico</label><input id="b_correo" maxlength="120" placeholder="correo@ejemplo.com"></div>
-          <div class="f s2"><label for="b_edad">Edad <small class="rl">(representante legal)</small> <span class="req" data-req="edad">*</span></label><input id="b_edad" inputmode="numeric" maxlength="3"></div>
-          <div class="f s2"><label for="b_grupo">Grupo_Edad</label><input id="b_grupo" readonly placeholder="Se calcula con la edad"></div>
-          <div class="f s2"><label for="b_sexo">Sexo <small class="rl">(representante legal)</small> <span class="req" data-req="sexo">*</span></label><select id="b_sexo"></select></div>
+          <div class="f s2 rlf"><label for="b_edad">Edad <small class="rl">(representante legal)</small> <span class="req" data-req="edad">*</span></label><input id="b_edad" inputmode="numeric" maxlength="3"></div>
+          <div class="f s2 rlf"><label for="b_grupo">Grupo_Edad</label><input id="b_grupo" readonly placeholder="Se calcula con la edad"></div>
+          <div class="f s2 rlf"><label for="b_sexo">Sexo <small class="rl">(representante legal)</small> <span class="req" data-req="sexo">*</span></label><select id="b_sexo"></select></div>
           <div class="f s3 pn"><label for="b_instruccion">Grado de instrucción <span class="req" data-req="art">*</span></label><select id="b_instruccion"></select></div>
           <div class="f s3 pn"><label for="b_auto">Autopercepción <span class="req" data-req="art">*</span></label><select id="b_auto"></select></div>
           <div class="f s3 pn"><label for="b_lengua">Lengua_Materna <span class="req" data-req="art">*</span></label><select id="b_lengua"></select></div>
           <div class="f s3 pn"><label for="b_discapacidad">Discapacidad <span class="req" data-req="art">*</span></label><select id="b_discapacidad"></select></div>
-          <div class="f s6"><label for="b_linea">Línea artesanal <span class="req" data-req="linea">*</span></label><select id="b_linea"></select></div>
+          <div class="f s6" id="w_linea"><label for="b_linea">Línea artesanal <span class="req" data-req="linea">*</span></label><select id="b_linea"></select></div>
         </div>
       </div>
     </section>
@@ -603,11 +603,10 @@ function actividadSel(){ return consolidadoActividades.find(a => a.cite === val(
 function cambiarActividad(){ const a = actividadSel(); $('modalidad').value = a ? a.modalidad : ''; $('tipoAct').value = a ? a.tipo : ''; }
 function cambiarFechas(){
   const i = val('fecha'), f = val('fecha_fin');
-  $('fecha_fin').min = i > ANIO+'-01-01' ? i : ANIO+'-01-01';
   $('mes').value = f ? monthNames[Number(f.split('-')[1]) - 1] : '';
   marcar('fecha_fin', errorFechas(i, f));
 }
-function errorFechas(i, f){ return !f ? '' : f.slice(0,4) !== String(ANIO) ? 'La actividad debe culminar en '+ANIO+'.' : i && f < i ? 'La fecha de fin no puede ser anterior a la fecha de inicio.' : ''; }
+function errorFechas(i, f){ return i && f && f < i ? 'La fecha de fin no puede ser anterior a la fecha de inicio.' : ''; }
 
 /* ───── tipo de beneficiario y documento ───── */
 function perfil(){
@@ -647,6 +646,7 @@ function estado(tipo, texto){ $('estado').className = 'msg '+tipo; $('estado').t
 function errorLargo(v, len, nombre, alSalir){
   return v && (v.length > len || (alSalir && v.length < len)) ? nombre+': debe tener '+len+' dígitos y ha ingresado '+v.length+'.' : '';
 }
+const libreCel = id => id === 'b_celular' && consulta && consulta.p.ext;   // turistas internacionales: número extranjero
 function salirDoc(){ const p = perfil(); if (!p || p.doc === 'CE' || p.doc === 'PAS') return; const m = errorLargo(val('doc'), DOCS[p.doc].len, DOCS[p.doc].nombre, true); if (m) marcar('doc', m); }
 function escribirDoc(){
   const p = perfil(), el = $('doc'); if (!p) return;
@@ -701,7 +701,13 @@ function mostrar(p, n, d){
   $('b_region').disabled = false;
   if (f){ ['region','provincia','distrito'].forEach((c,i) => { elegir('b_'+c, x[c]); if (i === 0) ubiProv('b_'); if (i === 1) ubiDist('b_'); $('b_'+c).disabled = !!x[c]; }); }
   $('lbNombre').textContent = jur ? 'Razón social' : 'Apellidos y nombres';
-  $('b_constancia').placeholder = f ? '' : 'Si es posterior a 10/2026';
+  // Empresas e instituciones (RUC): del RNA solo se completan el correo y el celular. Edad y sexo se muestran si el RNA los tiene, nunca se piden
+  const ruc = p.doc === 'RUC', inst = (f ? x.tipo_administrado : p.admin).indexOf('INSTITUCIÓN') === 0;
+  document.querySelectorAll('.rlf').forEach(e => e.hidden = ruc && !f);
+  ['b_direccion','b_edad','b_grupo','b_constancia'].forEach(id => { $(id).dataset.ph = $(id).dataset.ph || $(id).placeholder || ' '; $(id).placeholder = ruc && f ? 'Sin dato en el RNA' : $(id).dataset.ph.trim(); if (ruc && f) $(id).readOnly = true; });
+  if (ruc && f){ $('b_sexo').disabled = true; if (!x.sexo) $('b_sexo').options[0].text = 'Sin dato en el RNA'; }
+  // La línea artesanal no se considera para las instituciones
+  $('w_linea').hidden = inst; if (inst) $('b_linea').value = '';
   // Otros: RUC de persona natural / fecha de creación de persona jurídica
   const ruc10 = /^10\d{9}$/.test(x.ruc || '') ? x.ruc : '';
   $('w_tieneRuc').hidden = !(p.otros && !jur);
@@ -712,12 +718,16 @@ function mostrar(p, n, d){
   document.querySelectorAll('.pn').forEach(e => e.hidden = jur);
   document.querySelectorAll('.rl').forEach(e => e.hidden = !jur);
   document.querySelectorAll('[data-req]').forEach(e => { const q = e.dataset.req; e.hidden = q === 'art' ? p.otros : q === 'linea' ? p.otros : jur; });
+  $('b_celular').placeholder = p.ext ? 'Con código de país' : '9 dígitos';
+  if (!f) $('b_constancia').placeholder = 'Si es posterior a 10/2026';
   limpiarErrores();
-  $('alerta').hidden = !f || correoOk;
+  const faltan = [correoOk ? '' : 'correo electrónico', celOk ? '' : 'celular'].filter(Boolean).join(' ni ');
+  $('alerta').hidden = !f || !faltan;
+  $('alertaDet').textContent = 'El beneficiario figura en el RNA sin '+faltan+' válido'+(!correoOk && !celOk ? 's' : '')+'. Ingrese el dato en el campo habilitado.';
   if (f){
     const dif = p.admin && x.tipo_administrado.indexOf(p.admin) !== 0;
     estado(dif ? 'warn' : 'ok', dif ? 'Figura en el RNA como '+x.tipo_administrado+'. Revise si el tipo de beneficiario seleccionado es correcto.'
-      : 'Figura en el RNA. Los datos se cargaron automáticamente; complete solo los campos que estén vacíos.');
+      : ruc ? 'Figura en el RNA. Los datos se cargaron automáticamente'+(faltan ? '; complete solo '+[correoOk ? '' : 'el correo electrónico', celOk ? '' : 'el celular'].filter(Boolean).join(' y ')+'.' : '.') : 'Figura en el RNA. Los datos se cargaron automáticamente; complete solo los campos que estén vacíos.');
   } else estado('info', p.doc === 'CE' || p.doc === 'PAS' ? 'Complete los datos del beneficiario.' : 'No figura en el RNA (base al 31/10/2026). Complete los datos del beneficiario.');
   $('datos').hidden = false;
 }
@@ -761,11 +771,12 @@ function validar(){
       }
       if (p.otros && jur) { req('b_creacion'); if (val('b_creacion') > $('b_creacion').max) mal('b_creacion', 'La fecha no puede ser futura.'); }
       req('b_region'); if (val('b_region') !== 'EXTRANJERO') ['b_provincia','b_distrito'].forEach(req);
-      if (val('b_celular') && !/^9\d{8}$/.test(val('b_celular'))) mal('b_celular', 'El celular debe tener 9 dígitos e iniciar con 9.');
+      req('b_celular');
+      if (val('b_celular') && !(p.ext ? /^\d{6,15}$/ : /^9\d{8}$/).test(val('b_celular'))) mal('b_celular', p.ext ? 'Ingrese el número con código de país, solo dígitos (6 a 15).' : 'El celular debe tener 9 dígitos e iniciar con 9.');
       if (val('b_correo') && !RE_CORREO.test(val('b_correo'))) mal('b_correo', 'Ingrese un correo válido (ej.: nombre@dominio.com).');
       if (!jur){ req('b_edad'); req('b_sexo'); }
       if (val('b_edad') && !(Number(val('b_edad')) >= 1 && Number(val('b_edad')) <= 110)) mal('b_edad', 'Ingrese una edad entre 1 y 110.');
-      if (!p.otros){ req('b_linea'); if (!jur) ['b_instruccion','b_auto','b_lengua','b_discapacidad'].forEach(req); }
+      if (!p.otros){ if (!$('w_linea').hidden) req('b_linea'); if (!jur) ['b_instruccion','b_auto','b_lengua','b_discapacidad'].forEach(req); }
     }
   }
   if (primero){ primero.focus(); primero.scrollIntoView({block:'center'}); toast('Revise los campos marcados en rojo.'); }
@@ -797,7 +808,7 @@ function armar(){
 /* ───── bandeja y envío ───── */
 function guardarBandeja(){ try { localStorage.setItem(STORE, JSON.stringify(bandeja)); } catch(e){} }
 function pintar(){
-  $('num').textContent = 'N.º '+(bandeja.length+1); $('cuenta').textContent = bandeja.length;
+  $('cuenta').textContent = bandeja.length;
   $('bandeja').hidden = !bandeja.length; $('btnEnviar').disabled = enviando || !bandeja.length;
   $('btnEnviar').textContent = enviando ? 'Enviando…' : 'Enviar a Google Sheets';
   $('lista').replaceChildren(...bandeja.map(r => {
@@ -849,8 +860,8 @@ function iniciar(){
   document.querySelectorAll('input[name=tieneRuc]').forEach(r => r.onchange = () => { $('w_ruc').hidden = radio('tieneRuc') !== 'Sí'; });
   $('doc').onblur = salirDoc;
   [['b_ruc',11,'RUC'],['b_celular',9,'Celular']].forEach(([id,len,nom]) => {
-    $(id).oninput = () => { $(id).value = $(id).value.replace(/\D/g,''); marcar(id, errorLargo($(id).value, len, nom, false)); };
-    $(id).onblur = () => { const m = errorLargo($(id).value, len, nom, true); if (m) marcar(id, m); };
+    $(id).oninput = () => { $(id).value = $(id).value.replace(/\D/g,''); marcar(id, libreCel(id) ? '' : errorLargo($(id).value, len, nom, false)); };
+    $(id).onblur = () => { const m = libreCel(id) ? '' : errorLargo($(id).value, len, nom, true); if (m) marcar(id, m); };
   });
   $('b_edad').oninput = e => { e.target.value = e.target.value.replace(/\D/g,''); $('b_grupo').value = grupoEdad(e.target.value); };
   $('btnLimpiar').onclick = limpiarTodo; $('btnEnviar').onclick = enviar;
